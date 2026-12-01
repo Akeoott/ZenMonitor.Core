@@ -39,7 +39,9 @@ jobs:
         run: dotnet restore
 
       - name: Pack NuGet package
-        run: dotnet pack --configuration Release --output ./artifacts /p:PackageVersion=${{ github.event.release.tag_name }} --no-restore
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: dotnet pack --configuration Release --output ./artifacts /p:PackageVersion="$TAG_NAME" --no-restore
 
       - name: NuGet Login (OIDC)
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
