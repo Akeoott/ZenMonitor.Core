@@ -5,6 +5,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>ZenMonitor.Core.Windows</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
 
     <!-- NuGet Package Metadata -->
     <PackageId>ZenMonitor.Core.Windows</PackageId>

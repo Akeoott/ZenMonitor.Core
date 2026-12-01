@@ -5,7 +5,7 @@ using CommandLine;
 
 namespace ZenMonitor.Core.Debug;
 
-internal class Options
+internal sealed class Options
 {
     [Option('d', "dump", Required = true,
         HelpText = "Dump one singular snapshot depending on selected option.\nExample: --dump cpu\nAvailable options: all, cpu, memory, gpu, system, drive, network, process")]
