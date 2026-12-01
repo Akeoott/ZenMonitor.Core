@@ -9,7 +9,7 @@ using ZenMonitor.Core.Abstractions;
 
 namespace ZenMonitor.Core.Debug;
 
-internal class MethodExecuter(ITelemetryAggregate telemetry)
+internal sealed class MethodExecuter(ITelemetryAggregate telemetry)
 {
     private readonly JsonSerializerOptions _serializerOptions = new() { WriteIndented = true };
 

@@ -80,7 +80,7 @@ public class GpuTelNvidia(ILogger<GpuTelNvidia> logger, IUtilsLinux utils) : IGp
         }
         catch (InvalidOperationException ex)
         {
-            logger.LogError(ex, "{exMessage}", ex.Message);
+            logger.LogError(ex, "{ExMessage}", ex.Message);
             return new GpuInfoSnapshot("", 0, 0, 0.0, 0.0, 0, "", 0.0);
         }
         catch (Exception ex)

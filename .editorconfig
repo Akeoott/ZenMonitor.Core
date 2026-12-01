@@ -24,6 +24,13 @@ csharp_new_line_before_members_in_object_initializers = true
 csharp_new_line_before_members_in_anonymous_types = true
 csharp_preserve_single_line_blocks = true
 
+# Diagnostic
+# Ignore LoggerMessage source generator suggestions and ignore potential allocation warnings in disabled ILogger calls
+dotnet_diagnostic.CA1873.severity = none
+dotnet_diagnostic.CA1848.severity = none
+# Allow underscores in identifier names (used in unit tests)
+dotnet_diagnostic.CA1707.severity = none
+
 [*.{csproj,props,targets,json,jsonc,xml,axaml,slnx}]
 indent_size = 2
 

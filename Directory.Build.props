@@ -13,6 +13,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
 
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnableSourceLink>false</EnableSourceLink>
     <EmbedAllSources>true</EmbedAllSources>
     <IncludeSymbols>true</IncludeSymbols>
