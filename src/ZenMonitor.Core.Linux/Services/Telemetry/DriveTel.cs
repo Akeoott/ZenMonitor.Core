@@ -46,7 +46,7 @@ public class DriveTel(ILogger<DriveTel> logger, IFileSystem fileSystem, IUtilsLi
     private DriveMountInfo[] ReadMountInfos()
     {
         var ioUsages = ReadIoUsages();
-        var dfOutput = RunDf("-T -B1");
+        var dfOutput = RunDf();
 
         try
         {
@@ -143,9 +143,9 @@ public class DriveTel(ILogger<DriveTel> logger, IFileSystem fileSystem, IUtilsLi
         return ioUsages;
     }
 
-    private string RunDf(string arguments)
+    private string RunDf()
     {
-        var result = utils.RunProcess("df", arguments);
+        var result = utils.RunProcess("df", "-T", "-B1");
         try
         {
             return result.ExitCode != 0
