@@ -1,11 +1,7 @@
-<!--
-Thank you for contributing!
-Before submitting, please make sure you have read and followed the guidelines in CONTRIBUTING.md.
--->
+## Summary
 
-## Description
 <!--
-Write a clear description. You decide the structure.
+Write a clear summary. You decide the structure.
 
 Suggestions you can use or ignore:
 - What the change does and why
@@ -13,6 +9,4 @@ Suggestions you can use or ignore:
 - Testing performed (or why none)
 - Breaking changes or migration steps
 - Anything else a reviewer should know
-
-(Remember, type of change is tracked via labels)
 -->
