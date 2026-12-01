@@ -25,7 +25,7 @@ public class GpuTelNvidiaTests
     {
         const string output = "GeForce RTX 4090, 12, 6, 1024, 24576, 72, P0, 450.00";
         _mockUtils
-            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>()))
+            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, output, string.Empty));
 
         var gpu = new GpuTelNvidia(_mockLogger.Object, _mockUtils.Object);
@@ -45,7 +45,7 @@ public class GpuTelNvidiaTests
     public void Error_NvidiaSmiFails_ReturnsEmptySnapshot()
     {
         _mockUtils
-            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>()))
+            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(1, string.Empty, "Failed to query GPU"));
 
         var gpu = new GpuTelNvidia(_mockLogger.Object, _mockUtils.Object);
@@ -66,7 +66,7 @@ public class GpuTelNvidiaTests
     {
         // nvidia-smi returns output with only 2 fields — part[7] access would throw IndexOutOfRangeException
         _mockUtils
-            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>()))
+            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, "NVIDIA GPU, 50", string.Empty));
 
         var gpu = new GpuTelNvidia(_mockLogger.Object, _mockUtils.Object);
@@ -87,7 +87,7 @@ public class GpuTelNvidiaTests
     {
         // nvidia-smi returns an empty string — hits the < 8 guard
         _mockUtils
-            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>()))
+            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, "", string.Empty));
 
         var gpu = new GpuTelNvidia(_mockLogger.Object, _mockUtils.Object);
@@ -108,7 +108,7 @@ public class GpuTelNvidiaTests
     {
         // 8 CSV fields but numeric fields are garbage — exercises TryParse fallback to 0
         _mockUtils
-            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>()))
+            .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, "My GPU, abc, def, ghi, jkl, mno, P8, xyz", string.Empty));
 
         var gpu = new GpuTelNvidia(_mockLogger.Object, _mockUtils.Object);
