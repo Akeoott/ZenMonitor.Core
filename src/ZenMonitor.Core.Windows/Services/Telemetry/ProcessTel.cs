@@ -1,5 +1,5 @@
-// Copyright (c) Ame (Akeoot/Akeoott) <akeoot@pm.me>. Licensed under the LGPL-3.0 Licence.
-// See the LICENSE file in the repository root for full license text.
+// SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
+// SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Microsoft.Extensions.Logging;
 
@@ -33,6 +33,6 @@ public class ProcessTel(ILogger<ProcessTel> logger) : IProcessTel
     private ProcessInfoSnapshot FetchProcessInfo()
     {
         logger.LogWarning("IProcessTel not implemented yet. Returning empty snapshot.");
-        return new ProcessInfoSnapshot(0,[]);
+        return new ProcessInfoSnapshot(0, []);
     }
 }

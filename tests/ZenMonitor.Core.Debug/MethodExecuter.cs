@@ -1,5 +1,5 @@
-﻿// Copyright (c) Ame (Akeoot/Akeoott) <akeoot@pm.me>. Licensed under the LGPL-3.0 Licence.
-// See the LICENSE file in the repository root for full license text.
+// SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
+// SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
 using System.Text.Json;
@@ -15,11 +15,11 @@ internal class MethodExecuter(ITelemetryAggregate telemetry)
 
     private readonly Dictionary<string, (Action Update, Func<object> GetSnapshot)> _telemetryMap = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["cpu"]     = (telemetry.CpuTel.Update,     telemetry.CpuTel.GetSnapshot),
-        ["memory"]  = (telemetry.MemoryTel.Update,  telemetry.MemoryTel.GetSnapshot),
-        ["gpu"]     = (telemetry.GpuTel.Update,     telemetry.GpuTel.GetSnapshot),
-        ["system"]  = (telemetry.SystemTel.Update,  telemetry.SystemTel.GetSnapshot),
-        ["drive"]   = (telemetry.DriveTel.Update,   telemetry.DriveTel.GetSnapshot),
+        ["cpu"] = (telemetry.CpuTel.Update, telemetry.CpuTel.GetSnapshot),
+        ["memory"] = (telemetry.MemoryTel.Update, telemetry.MemoryTel.GetSnapshot),
+        ["gpu"] = (telemetry.GpuTel.Update, telemetry.GpuTel.GetSnapshot),
+        ["system"] = (telemetry.SystemTel.Update, telemetry.SystemTel.GetSnapshot),
+        ["drive"] = (telemetry.DriveTel.Update, telemetry.DriveTel.GetSnapshot),
         ["network"] = (telemetry.NetworkTel.Update, telemetry.NetworkTel.GetSnapshot),
         ["process"] = (telemetry.ProcessTel.Update, telemetry.ProcessTel.GetSnapshot),
     };
@@ -45,11 +45,11 @@ internal class MethodExecuter(ITelemetryAggregate telemetry)
 
             return new
             {
-                Cpu     = telemetry.CpuTel.GetSnapshot(),
-                Memory  = telemetry.MemoryTel.GetSnapshot(),
-                Gpu     = telemetry.GpuTel.GetSnapshot(),
-                System  = telemetry.SystemTel.GetSnapshot(),
-                Drive   = telemetry.DriveTel.GetSnapshot(),
+                Cpu = telemetry.CpuTel.GetSnapshot(),
+                Memory = telemetry.MemoryTel.GetSnapshot(),
+                Gpu = telemetry.GpuTel.GetSnapshot(),
+                System = telemetry.SystemTel.GetSnapshot(),
+                Drive = telemetry.DriveTel.GetSnapshot(),
                 Network = telemetry.NetworkTel.GetSnapshot(),
                 Process = telemetry.ProcessTel.GetSnapshot(),
             };

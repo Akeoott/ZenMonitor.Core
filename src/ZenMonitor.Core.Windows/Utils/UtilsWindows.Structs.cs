@@ -1,5 +1,5 @@
-// Copyright (c) Ame (Akeoot/Akeoott) <akeoot@pm.me>. Licensed under the LGPL-3.0 Licence.
-// See the LICENSE file in the repository root for full license text.
+// SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
+// SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Runtime.InteropServices;
 

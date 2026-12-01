@@ -1,5 +1,5 @@
-// Copyright (c) Ame (Akeoot/Akeoott) <akeoot@pm.me>. Licensed under the LGPL-3.0 Licence.
-// See the LICENSE file in the repository root for full license text.
+// SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
+// SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
 using System.IO.Abstractions;
@@ -91,13 +91,13 @@ public class MemoryTel(ILogger<MemoryTel> logger, IFileSystem fileSystem) : IMem
                     $"Could not find the following keys in /proc/meminfo: {string.Join(", ", missing)}");
 
             return new MemoryInfoSnapshot(
-                MemTotal:      values["MemTotal"],
-                MemFree:       values["MemFree"],
-                MemAvailable:  values["MemAvailable"],
-                MemUsed:       Math.Round(values["MemTotal"] - values["MemAvailable"], 2),
-                Cached:        values["Cached"],
-                SwapTotal:     values["SwapTotal"],
-                SwapFree:      values["SwapFree"]);
+                MemTotal: values["MemTotal"],
+                MemFree: values["MemFree"],
+                MemAvailable: values["MemAvailable"],
+                MemUsed: Math.Round(values["MemTotal"] - values["MemAvailable"], 2),
+                Cached: values["Cached"],
+                SwapTotal: values["SwapTotal"],
+                SwapFree: values["SwapFree"]);
         }
         catch (KeyNotFoundException ex)
         {
