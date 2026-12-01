@@ -57,11 +57,10 @@ public class GpuTelNvidia(ILogger<GpuTelNvidia> logger, IUtilsLinux utils) : IGp
         try
         {
             const string nvidia = "nvidia-smi";
-            const string nvidiaArgs =
-                "--query-gpu=name,utilization.gpu,utilization.memory,memory.used,memory.total,temperature.gpu,pstate,power.draw " +
-                "--format=csv,noheader,nounits";
+            const string nvidiaQuery = "--query-gpu=name,utilization.gpu,utilization.memory,memory.used,memory.total,temperature.gpu,pstate,power.draw";
+            const string nvidiaFormat = "--format=csv,noheader,nounits";
 
-            var result = utils.RunProcess(nvidia, nvidiaArgs);
+            var result = utils.RunProcess(nvidia, nvidiaQuery, nvidiaFormat);
 
             var cvs = result.ExitCode != 0
                 ? throw new InvalidOperationException($"nvidia-smi error code {result.ExitCode}: {result.StandardError}")
