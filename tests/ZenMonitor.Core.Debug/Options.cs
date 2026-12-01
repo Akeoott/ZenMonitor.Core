@@ -8,9 +8,9 @@ namespace ZenMonitor.Core.Debug;
 internal class Options
 {
     [Option('d', "dump", Required = true,
-        HelpText = "Dump telemetry snapshot for a category\n(cpu, memory, gpu, system, drive, network, process, all)")]
+        HelpText = "Dump one singular snapshot depending on selected option.\nExample: --dump cpu\nAvailable options: all, cpu, memory, gpu, system, drive, network, process")]
     public required string DumpCategory { get; set; }
 
     [Option('v', "verbosity", HelpText = "Configure log level\n(verbose, debug, info, warn, error, fatal)")]
-    public string? LogLevel { get; set; } = "info";
+    public string? LogLevel { get; set; } = "debug";
 }
