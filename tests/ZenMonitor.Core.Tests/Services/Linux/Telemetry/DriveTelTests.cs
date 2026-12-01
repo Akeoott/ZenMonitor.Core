@@ -29,7 +29,7 @@ public class DriveTelTests
     public void Expected_MountInfoWithIOUsage()
     {
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T -B1"))
+        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), ""));
         _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
@@ -61,7 +61,7 @@ public class DriveTelTests
     public void Edge_FiltersPseudoFilesystems()
     {
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T -B1"))
+        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), "")); // df has tmpfs and ext4
         _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
@@ -76,7 +76,7 @@ public class DriveTelTests
     public void Error_DfNonZeroExit_ReturnsEmptyMountInfos()
     {
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T -B1"))
+        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
                    .Returns(new ProcessResult(1, string.Empty, "df: cannot read table"));
 
         var drive = CreateDrive();
@@ -88,7 +88,7 @@ public class DriveTelTests
     [Fact]
     public void Error_MissingProcDiskstats_ReturnsMountInfosWithZeroIO()
     {
-        _mockUtils.Setup(h => h.RunProcess("df", "-T -B1"))
+        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), ""));
         _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
@@ -104,7 +104,7 @@ public class DriveTelTests
     [Fact]
     public void Error_DfMalformedOutput()
     {
-        _mockUtils.Setup(h => h.RunProcess("df", "-T -B1"))
+        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
                    .Returns(new ProcessResult(0, "Not enough columns", ""));
         _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
@@ -121,7 +121,7 @@ public class DriveTelTests
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(
             "8       0 sda 79252 10076 6669686 71586 1056792 25175 31019894\n" // fewer than 14 fields
         ));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T -B1"))
+        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), ""));
         _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
