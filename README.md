@@ -13,6 +13,8 @@
 
 ## Usage
 
+### Setup in your projects
+
 **Add the dependencies to your project:**
 
 ```bash
@@ -36,13 +38,24 @@ services.AddZenMonitor();
 // Skipping dependency injection is also possible but not recommended.
 ```
 
+**`services.AddZenMonitor();` works like this:**
+
+- It checks if the platform is supported.
+- Checks if logging is available.
+- Injects all required services related to the detected platform.
+- Makes hardware specific injections and support checks.
+
+It's there to do all the checking and injecting for you.
+One line adds everything this lib has to offer.
+
 > [!IMPORTANT]
 > To optionally enable logging for the library,
-> inject a logging service BEFORE injecting ZenMonitor.
->
+> inject a logging service BEFORE injecting ZenMonitor.<br>
 > Example:
 >
 > ```cs
+> var services = new ServiceCollection();
+>
 > // Before adding ZenMonitor
 > services.AddLogging(builder =>
 > {
@@ -54,93 +67,51 @@ services.AddZenMonitor();
 > services.AddZenMonitor();
 > ```
 
+### Using the debug tool
+
+The debug tool located at `./tests/ZenMonitor.Core.Debug/ZenMonitor.Core.Debug.csproj` allows specifically dumping each telemetry service with differing log levels.
+
+```bash
+# Run the debug module with the help flag
+dotnet run --project ./tests/ZenMonitor.Core.Debug/ZenMonitor.Core.Debug.csproj -- --help
+
+# To select modules, choose between a select few options in the help display.
+# The command below dumps gpu related information with the highest level of verbosity
+dotnet run ... --dump gpu --verbosity verbose
+```
+
+This cli tool is mainly there to actually test if needed information is returned on a specific machine without errors.
+It's a great aid to test if something works or not, independently from unit tests.
+
 ### Technical Details
 
 - **License**: [LGPL-3.0](LICENSE.md)
 - **Stack**: C# 100%, built using .NET 11.0.100
 - **Platform Support**: Linux (Windows is currently WIP)
-- **Dependencies**: All listed in [Directory.Packages.props](Directory.Packages.props)
-- **AOT Compilation**: Supported (Not heavily tested)
+- **Nuget Dependencies**: All listed in [Directory.Packages.props](Directory.Packages.props)
+- **AOT Compilation**: Fully Supported
 
----
+## Core Data Models
 
-## Project Overview
+All records are defined in `ZenMonitor.Core.Models` and shared across all platform libraries.
 
-- ### Structure
+### Telemetry Records
 
-  The repo is split across six projects:
+| Record                | Fields                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `CpuInfoSnapshot`     | `CpuName`, `CpuSpeed`, `CpuUsage`, `CpuTemp`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemps`             |
+| `DriveInfoSnapshot`   | `MountInfos`                                                                                                   |
+| `GpuInfoSnapshot`     | `GpuName`, `UsageGpu`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `TemperatureGpu`, `PowerState`, `PowerDraw` |
+| `MemoryInfoSnapshot`  | `MemTotal`, `MemFree`, `MemAvailable`, `MemUsed`, `Cached`, `SwapTotal`, `SwapFree`                            |
+| `NetworkInfoSnapshot` | `DownloadSpeed`, `UploadSpeed`, `Networks`                                                                     |
+| `ProcessInfoSnapshot` | `TotalProcesses`, `ProcessDetails`                                                                             |
+| `SystemInfoSnapshot`  | `KernelVersion`, `Hostname`, `UptimeSeconds`, `RunningTasks`, `TotalTasks`                                     |
 
-  | Project                   | Descriptions                                                                                                                                         |
-  | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `ZenMonitor.Core`         | Interfaces for consumers, data models and utils for services.                                                                                        |
-  | `ZenMonitor.Core.Hosting` | DI registration extensions (`AddZenMonitor()`) that auto-detect the OS and register the correct platform services. This is optional but recommended. |
-  | `ZenMonitor.Core.Linux`   | Linux-specific platform implementations for all interfaces.                                                                                          |
-  | `ZenMonitor.Core.Windows` | Windows-specific platform implementations for all interfaces.                                                                                        |
-  | `ZenMonitor.Core.Debug`   | Quick debugging interface providing all info out of the box to the terminal with logging.                                                            |
-  | `ZenMonitor.Core.Tests`   | xUnit test suite.                                                                                                                                    |
+### Controller Records
 
-- ### NuGet Packages
-
-  Four NuGet packages are built and published:
-  - `ZenMonitor.Core` — interfaces, models, utils for services.
-  - `ZenMonitor.Core.Hosting` — DI registration helpers.
-  - `ZenMonitor.Core.Linux` — Linux platform services.
-  - `ZenMonitor.Core.Windows` — Windows platform services.
-
-  Use `using ZenMonitor.Core.Hosting;` for initialization and DI, and `using ZenMonitor.Core;` for core components.
-
-- ### Core Interfaces
-
-  Each service is defined as an interface in `Abstractions.*` and it's sub namespaces.
-  The Linux project provides real implementations, while Windows support is under development.
-
-  - ### `ITelemetryAggregate`:
-
-    aggregates all telemetry interfaces as properties,
-    providing a single entry point for consumers to simplify usage.
-
-    | ITelemetryAggregate | Provides                               |
-    | ------------------- | -------------------------------------- |
-    | `UpdateAll`         | Updates all records in all interfaces. |
-    | `ICpu`              | CPU usage, temperature, frequency etc. |
-    | `IDrive`            | Disk I/O, partition usage etc.         |
-    | `IGpu`              | GPU utilization, VRAM etc.             |
-    | `IMemory`           | RAM usage, swap etc.                   |
-    | `INetwork`          | Network throughput, interfaces etc.    |
-    | `IProcess`          | Details of processes etc.              |
-    | `ISystem`           | OS info, uptime, hostname etc.         |
-
-  - ### `IControllerAggregate` (WIP):
-
-    aggregates all controller interfaces as properties,
-    providing a single entry point for consumers to simplify usage.
-
-    | IControllerAggregate | Provides                                    |
-    | -------------------- | ------------------------------------------- |
-    | IProcessController   | Running, terminating and killing processes. |
-
-    More will be added in the future!
-
-- ### Core Data Models
-
-  All records are defined in `ZenMonitor.Core.Models` and shared across all platform libraries.
-
-  - ### Telemetry Records
-
-    | Record                | Fields                                                                                                         |
-    | --------------------- | -------------------------------------------------------------------------------------------------------------- |
-    | `CpuInfoSnapshot`     | `CpuName`, `CpuSpeed`, `CpuUsage`, `CpuTemp`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemps`             |
-    | `DriveInfoSnapshot`   | `MountInfos`                                                                                                   |
-    | `GpuInfoSnapshot`     | `GpuName`, `UsageGpu`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `TemperatureGpu`, `PowerState`, `PowerDraw` |
-    | `MemoryInfoSnapshot`  | `MemTotal`, `MemFree`, `MemAvailable`, `MemUsed`, `Cached`, `SwapTotal`, `SwapFree`                            |
-    | `NetworkInfoSnapshot` | `DownloadSpeed`, `UploadSpeed`, `Networks`                                                                     |
-    | `ProcessInfoSnapshot` | `TotalProcesses`, `ProcessDetails`                                                                             |
-    | `SystemInfoSnapshot`  | `KernelVersion`, `Hostname`, `UptimeSeconds`, `RunningTasks`, `TotalTasks`                                     |
-
-  - ### Controller Records
-    | Record          | Fields                                        |
-    | --------------- | --------------------------------------------- |
-    | `ProcessResult` | `ExitCode`, `StandardOutput`, `StandardError` |
+| Record          | Fields                                        |
+| --------------- | --------------------------------------------- |
+| `ProcessResult` | `ExitCode`, `StandardOutput`, `StandardError` |
 
 <!-- Uncomment later once revision is done
 ---
