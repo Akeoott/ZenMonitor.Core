@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace ZenMonitor.Core.Models.Telemetry;
+namespace ZenMonitor.Core.Hosting;
 
 /// <summary>
 /// Known GPU vendors for hardware-specific implementation selection.
 /// </summary>
-public enum GpuVendor
+internal enum GpuVendor
 {
     /// <summary>GPU vendor could not be detected or is unsupported.</summary>
     Unknown,

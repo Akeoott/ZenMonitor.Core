@@ -6,7 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using ZenMonitor.Core.Abstractions.Telemetry;
 using ZenMonitor.Core.Models.Telemetry;
 
-namespace ZenMonitor.Core.Services;
+namespace ZenMonitor.Core.Hosting.Services;
 
 /// <summary>
 /// No-op <see cref="IGpuTel"/> implementation that returns all-zero / empty defaults.

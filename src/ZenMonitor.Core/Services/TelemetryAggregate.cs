@@ -9,8 +9,8 @@ using ZenMonitor.Core.Abstractions.Telemetry;
 namespace ZenMonitor.Core.Services;
 
 /// <summary>
-/// No-op <see cref="ITelemetryAggregate"/> that exposes all Null sub-services.
-/// Used as a fallback when the platform is unsupported or detection fails.
+/// Default <see cref="ITelemetryAggregate"/> that groups every telemetry service
+/// behind a single injectable dependency.
 /// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class TelemetryAggregate(

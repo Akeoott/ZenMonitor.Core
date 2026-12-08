@@ -7,9 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Win32;
 
 using ZenMonitor.Core.Abstractions.Telemetry;
-using ZenMonitor.Core.Models.Telemetry;
-using ZenMonitor.Core.Services;
-using ZenMonitor.Core.Utils;
+using ZenMonitor.Core.Hosting.Services;
 using ZenMonitor.Core.Windows.Services.Telemetry;
 using ZenMonitor.Core.Windows.Utils;
 

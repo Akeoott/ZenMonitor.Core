@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace ZenMonitor.Core.Models;
+namespace ZenMonitor.Core.Windows.Models;
 
-// Contains non-explicit user facing models only used internally.
+// Used internally.
 
 /// <summary>
 /// Represents a snapshot of processor time counters from the system.

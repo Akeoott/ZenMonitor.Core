@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 using ZenMonitor.Core.Models.Controller;
-using ZenMonitor.Core.Utils;
 
 namespace ZenMonitor.Core.Linux.Utils;
 
