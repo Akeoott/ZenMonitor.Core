@@ -8,8 +8,7 @@ using System.Runtime.InteropServices;
 
 using Microsoft.Win32;
 
-using ZenMonitor.Core.Models;
-using ZenMonitor.Core.Utils;
+using ZenMonitor.Core.Windows.Models;
 
 namespace ZenMonitor.Core.Windows.Utils;
 

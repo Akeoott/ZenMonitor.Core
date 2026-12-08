@@ -9,12 +9,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 using ZenMonitor.Core.Abstractions.Controller;
 using ZenMonitor.Core.Abstractions.Telemetry;
+using ZenMonitor.Core.Hosting.Services;
 using ZenMonitor.Core.Linux.Services.Controller;
 using ZenMonitor.Core.Linux.Services.Telemetry;
 using ZenMonitor.Core.Linux.Utils;
-using ZenMonitor.Core.Models.Telemetry;
-using ZenMonitor.Core.Services;
-using ZenMonitor.Core.Utils;
 
 namespace ZenMonitor.Core.Hosting.Registration;
 

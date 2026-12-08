@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions.Telemetry;
 using ZenMonitor.Core.Models.Telemetry;
-using ZenMonitor.Core.Utils;
+using ZenMonitor.Core.Windows.Utils;
 
 namespace ZenMonitor.Core.Windows.Services.Telemetry;
 

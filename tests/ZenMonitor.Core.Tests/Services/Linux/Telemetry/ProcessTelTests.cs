@@ -12,8 +12,8 @@ using Moq;
 using Xunit;
 
 using ZenMonitor.Core.Linux.Services.Telemetry;
+using ZenMonitor.Core.Linux.Utils;
 using ZenMonitor.Core.Models.Telemetry;
-using ZenMonitor.Core.Utils;
 
 namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 

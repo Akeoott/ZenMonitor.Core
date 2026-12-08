@@ -67,6 +67,28 @@ One line adds everything this lib has to offer.
 > services.AddZenMonitor();
 > ```
 
+### Accessing telemetry through one dependency
+
+`ITelemetryAggregate` exposes every telemetry service behind a single dependency. Its default
+implementation, `TelemetryAggregate`, lives in `ZenMonitor.Core` and is registered automatically
+by `AddZenMonitor()`.
+
+```cs
+public sealed class Sampler(ITelemetryAggregate telemetry)
+{
+    public void Sample()
+    {
+        telemetry.UpdateAll();
+
+        var cpu = telemetry.CpuTel.GetSnapshot(); // needs two updates across time to populate
+        var memory = telemetry.MemoryTel.GetSnapshot();
+    }
+}
+```
+
+Because `TelemetryAggregate` is part of `ZenMonitor.Core`, it can also be constructed manually
+when platform services are wired without the DI container.
+
 ### Using the debug tool
 
 The debug tool located at `./tests/ZenMonitor.Core.Debug/ZenMonitor.Core.Debug.csproj` allows specifically dumping each telemetry service with differing log levels.
@@ -93,7 +115,8 @@ It's a great aid to test if something works or not, independently from unit test
 
 ## Core Data Models
 
-All records are defined in `ZenMonitor.Core.Models` and shared across all platform libraries.
+User-facing records live in `ZenMonitor.Core.Models` and are shared across all platform libraries.
+Platform-internal types (such as `CpuTickInfo`) live in their respective platform project.
 
 ### Telemetry Records
 

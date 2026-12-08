@@ -6,8 +6,8 @@ using Moq;
 using Xunit;
 
 using ZenMonitor.Core.Linux.Services.Controller;
+using ZenMonitor.Core.Linux.Utils;
 using ZenMonitor.Core.Models.Controller;
-using ZenMonitor.Core.Utils;
 
 namespace ZenMonitor.Core.Tests.Services.Linux.Controller;
 

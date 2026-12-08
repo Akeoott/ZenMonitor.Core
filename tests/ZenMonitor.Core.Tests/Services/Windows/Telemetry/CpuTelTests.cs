@@ -9,10 +9,10 @@ using Moq;
 
 using Xunit;
 
-using ZenMonitor.Core.Models;
 using ZenMonitor.Core.Models.Telemetry;
-using ZenMonitor.Core.Utils;
+using ZenMonitor.Core.Windows.Models;
 using ZenMonitor.Core.Windows.Services.Telemetry;
+using ZenMonitor.Core.Windows.Utils;
 
 namespace ZenMonitor.Core.Tests.Services.Windows.Telemetry;
 

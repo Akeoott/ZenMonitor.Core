@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using ZenMonitor.Core.Abstractions.Telemetry;
-using ZenMonitor.Core.Models;
+using ZenMonitor.Core.Windows.Models;
 
-namespace ZenMonitor.Core.Utils;
+namespace ZenMonitor.Core.Windows.Utils;
 
 /// <summary>
 /// Abstractions for Windows-native system operations via Win32 API that need

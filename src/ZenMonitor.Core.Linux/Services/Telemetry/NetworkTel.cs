@@ -7,8 +7,8 @@ using System.IO.Abstractions;
 using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions.Telemetry;
+using ZenMonitor.Core.Linux.Utils;
 using ZenMonitor.Core.Models.Telemetry;
-using ZenMonitor.Core.Utils;
 
 namespace ZenMonitor.Core.Linux.Services.Telemetry;
 

@@ -3,7 +3,7 @@
 
 using ZenMonitor.Core.Models.Controller;
 
-namespace ZenMonitor.Core.Utils;
+namespace ZenMonitor.Core.Linux.Utils;
 
 /// <summary>
 /// Abstraction for system-level operations that need to be mockable in tests.

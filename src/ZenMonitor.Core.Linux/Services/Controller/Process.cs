@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using ZenMonitor.Core.Abstractions.Controller;
+using ZenMonitor.Core.Linux.Utils;
 using ZenMonitor.Core.Models.Controller;
 using ZenMonitor.Core.Models.Telemetry;
-using ZenMonitor.Core.Utils;
 
 namespace ZenMonitor.Core.Linux.Services.Controller;
 
