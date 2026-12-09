@@ -7,12 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-using ZenMonitor.Core.Abstractions.Controller;
-using ZenMonitor.Core.Abstractions.Telemetry;
+using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Hosting.Services;
 using ZenMonitor.Core.Linux.Services.Controller;
 using ZenMonitor.Core.Linux.Services.Telemetry;
-using ZenMonitor.Core.Linux.Utils;
+using ZenMonitor.Core.Linux.Platform;
 
 namespace ZenMonitor.Core.Hosting.Registration;
 
@@ -28,40 +27,40 @@ internal static class LinuxRegistration
         // null logger singletons so ILogger<T> constructor params don't crash
         // during DI resolution. When the consumer has configured logging, we
         // skip this block so their open-generic ILogger<T> resolver takes full effect.
-        if (!DependencyInjection.HasLogging(services))
+        if (!ServiceCollectionExtensions.HasLogging(services))
         {
-            services.AddSingleton<ILogger<UtilsLinux>>(NullLogger<UtilsLinux>.Instance);
-            services.AddSingleton<ILogger<CpuTel>>(NullLogger<CpuTel>.Instance);
-            services.AddSingleton<ILogger<DriveTel>>(NullLogger<DriveTel>.Instance);
-            services.AddSingleton<ILogger<MemoryTel>>(NullLogger<MemoryTel>.Instance);
-            services.AddSingleton<ILogger<NetworkTel>>(NullLogger<NetworkTel>.Instance);
-            services.AddSingleton<ILogger<ProcessTel>>(NullLogger<ProcessTel>.Instance);
-            services.AddSingleton<ILogger<SystemTel>>(NullLogger<SystemTel>.Instance);
+            services.AddSingleton<ILogger<LinuxSystem>>(NullLogger<LinuxSystem>.Instance);
+            services.AddSingleton<ILogger<CpuTelemetry>>(NullLogger<CpuTelemetry>.Instance);
+            services.AddSingleton<ILogger<DriveTelemetry>>(NullLogger<DriveTelemetry>.Instance);
+            services.AddSingleton<ILogger<MemoryTelemetry>>(NullLogger<MemoryTelemetry>.Instance);
+            services.AddSingleton<ILogger<NetworkTelemetry>>(NullLogger<NetworkTelemetry>.Instance);
+            services.AddSingleton<ILogger<ProcessTelemetry>>(NullLogger<ProcessTelemetry>.Instance);
+            services.AddSingleton<ILogger<SystemTelemetry>>(NullLogger<SystemTelemetry>.Instance);
 
-            services.AddSingleton<ILogger<GpuTelAmd>>(NullLogger<GpuTelAmd>.Instance);
-            services.AddSingleton<ILogger<GpuTelNvidia>>(NullLogger<GpuTelNvidia>.Instance);
+            services.AddSingleton<ILogger<AmdGpuTelemetry>>(NullLogger<AmdGpuTelemetry>.Instance);
+            services.AddSingleton<ILogger<NvidiaGpuTelemetry>>(NullLogger<NvidiaGpuTelemetry>.Instance);
         }
 
-        services.AddSingleton<IUtilsLinux, UtilsLinux>();
+        services.AddSingleton<ILinuxSystem, LinuxSystem>();
 
-        services.AddSingleton<IProcessCon, ProcessCon>();
+        services.AddSingleton<IProcessController, ProcessController>();
 
-        services.AddSingleton<ICpuTel, CpuTel>();
-        services.AddSingleton<IDriveTel, DriveTel>();
-        services.AddSingleton<IMemoryTel, MemoryTel>();
-        services.AddSingleton<INetworkTel, NetworkTel>();
-        services.AddSingleton<IProcessTel, ProcessTel>();
-        services.AddSingleton<ISystemTel, SystemTel>();
+        services.AddSingleton<ICpuTelemetry, CpuTelemetry>();
+        services.AddSingleton<IDriveTelemetry, DriveTelemetry>();
+        services.AddSingleton<IMemoryTelemetry, MemoryTelemetry>();
+        services.AddSingleton<INetworkTelemetry, NetworkTelemetry>();
+        services.AddSingleton<IProcessTelemetry, ProcessTelemetry>();
+        services.AddSingleton<ISystemTelemetry, SystemTelemetry>();
 
         var vendor = DetectGpuVendor();
 
-        services.AddSingleton<IGpuTel>(serviceProvider =>
+        services.AddSingleton<IGpuTelemetry>(serviceProvider =>
         {
             return vendor switch
             {
-                GpuVendor.Nvidia => ActivatorUtilities.CreateInstance<GpuTelNvidia>(serviceProvider),
-                GpuVendor.Amd => ActivatorUtilities.CreateInstance<GpuTelAmd>(serviceProvider),
-                _ => new NullGpuTel()
+                GpuVendor.Nvidia => ActivatorUtilities.CreateInstance<NvidiaGpuTelemetry>(serviceProvider),
+                GpuVendor.Amd => ActivatorUtilities.CreateInstance<AmdGpuTelemetry>(serviceProvider),
+                _ => new NullGpuTelemetry()
             };
         });
     }
@@ -102,7 +101,7 @@ internal static class LinuxRegistration
         }
         catch
         {
-            // Ignore detection errors, fall back to NullGpuTel
+            // Ignore detection errors, fall back to NullGpuTelemetry
         }
         return GpuVendor.Unknown;
     }

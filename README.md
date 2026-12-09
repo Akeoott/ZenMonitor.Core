@@ -69,24 +69,27 @@ One line adds everything this lib has to offer.
 
 ### Accessing telemetry through one dependency
 
-`ITelemetryAggregate` exposes every telemetry service behind a single dependency. Its default
-implementation, `TelemetryAggregate`, lives in `ZenMonitor.Core` and is registered automatically
+`ITelemetryHub` exposes every telemetry service behind a single dependency. Its default
+implementation, `TelemetryHub`, lives in `ZenMonitor.Core` and is registered automatically
 by `AddZenMonitor()`.
 
 ```cs
-public sealed class Sampler(ITelemetryAggregate telemetry)
+public sealed class Sampler(ITelemetryHub telemetry)
 {
     public void Sample()
     {
         telemetry.UpdateAll();
 
-        var cpu = telemetry.CpuTel.GetSnapshot(); // needs two updates across time to populate
-        var memory = telemetry.MemoryTel.GetSnapshot();
+        // All services at once
+        TelemetrySnapshot all = telemetry.GetSnapshot();
+
+        // Or a single subject
+        var cpu = telemetry.Cpu.GetSnapshot();
     }
 }
 ```
 
-Because `TelemetryAggregate` is part of `ZenMonitor.Core`, it can also be constructed manually
+Because `TelemetryHub` is part of `ZenMonitor.Core`, it can also be constructed manually
 when platform services are wired without the DI container.
 
 ### Using the debug tool
@@ -116,19 +119,20 @@ It's a great aid to test if something works or not, independently from unit test
 ## Core Data Models
 
 User-facing records live in `ZenMonitor.Core.Models` and are shared across all platform libraries.
-Platform-internal types (such as `CpuTickInfo`) live in their respective platform project.
+Platform-internal types (such as `CpuTimeTicks`) live in their respective platform project.
 
 ### Telemetry Records
 
-| Record                | Fields                                                                                                         |
-| --------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `CpuInfoSnapshot`     | `CpuName`, `CpuSpeed`, `CpuUsage`, `CpuTemp`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemps`             |
-| `DriveInfoSnapshot`   | `MountInfos`                                                                                                   |
-| `GpuInfoSnapshot`     | `GpuName`, `UsageGpu`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `TemperatureGpu`, `PowerState`, `PowerDraw` |
-| `MemoryInfoSnapshot`  | `MemTotal`, `MemFree`, `MemAvailable`, `MemUsed`, `Cached`, `SwapTotal`, `SwapFree`                            |
-| `NetworkInfoSnapshot` | `DownloadSpeed`, `UploadSpeed`, `Networks`                                                                     |
-| `ProcessInfoSnapshot` | `TotalProcesses`, `ProcessDetails`                                                                             |
-| `SystemInfoSnapshot`  | `KernelVersion`, `Hostname`, `UptimeSeconds`, `RunningTasks`, `TotalTasks`                                     |
+| Record              | Fields                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `TelemetrySnapshot` | `Cpu`, `Drive`, `Gpu`, `Memory`, `Network`, `Process`, `System`                                                  |
+| `CpuSnapshot`       | `CpuName`, `CpuSpeed`, `CpuUsage`, `CpuTemperature`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemperatures` |
+| `DriveSnapshot`     | `Mounts`                                                                                                         |
+| `GpuSnapshot`       | `GpuName`, `GpuUsage`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `GpuTemperature`, `PowerState`, `PowerDraw`   |
+| `MemorySnapshot`    | `Total`, `Free`, `Available`, `Used`, `Cached`, `SwapTotal`, `SwapFree`                                          |
+| `NetworkSnapshot`   | `DownloadSpeed`, `UploadSpeed`, `Networks`                                                                       |
+| `ProcessSnapshot`   | `TotalProcesses`, `Processes`                                                                                    |
+| `SystemSnapshot`    | `KernelVersion`, `Hostname`, `UptimeSeconds`, `RunningTasks`, `TotalTasks`                                       |
 
 ### Controller Records
 

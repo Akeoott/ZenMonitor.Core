@@ -39,12 +39,12 @@ internal static class Program
             builder.AddSerilog(dispose: true);
         });
         services.AddZenMonitor();
-        services.AddTransient<MethodExecuter>();
+        services.AddTransient<MethodExecutor>();
 
         using var serviceProvider = services.BuildServiceProvider();
         try
         {
-            var executer = serviceProvider.GetRequiredService<MethodExecuter>();
+            var executer = serviceProvider.GetRequiredService<MethodExecutor>();
             executer.Execute(opts);
             Log.Information("Application finished, bye bye!");
         }
