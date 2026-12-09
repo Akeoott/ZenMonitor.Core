@@ -38,7 +38,7 @@ public enum ProcessPriority : byte
 }
 
 /// <summary>Provides a snapshot of a single process's identifier, metadata, and resource usage.</summary>
-/// <param name="ProcessId">The unique process identifier.</param>
+/// <param name="Id">The unique process identifier.</param>
 /// <param name="Program">The name of the executable or program.</param>
 /// <param name="Command">The full command line used to start the process.</param>
 /// <param name="User">The name of the user who owns the process.</param>
@@ -48,7 +48,7 @@ public enum ProcessPriority : byte
 /// <param name="MemoryUsage">The memory usage of the process in megabytes (MB).</param>
 /// <param name="CpuUsage">The current CPU usage percentage of the process.</param>
 public record ProcessEntry(
-    int ProcessId,
+    int Id,
     string Program,
     string Command,
     string User,

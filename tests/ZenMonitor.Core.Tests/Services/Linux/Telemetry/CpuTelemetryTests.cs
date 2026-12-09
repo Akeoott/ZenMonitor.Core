@@ -34,8 +34,8 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("AMD Ryzen 7 7800X3D 8-Core Processor", cpu.GetSnapshot().CpuName);
-        Assert.Equal(3997.17, cpu.GetSnapshot().CpuSpeed);
+        Assert.Equal("AMD Ryzen 7 7800X3D 8-Core Processor", cpu.GetSnapshot().Name);
+        Assert.Equal(3997.17, cpu.GetSnapshot().Speed);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class CpuTelemetryTests
         _mockFileSystem.AddFile("/proc/stat", new MockFileData(TestData.Stat2()));
         cpu.Update();
 
-        Assert.Equal(4, cpu.GetSnapshot().CpuUsage);
+        Assert.Equal(4, cpu.GetSnapshot().Usage);
 
         var usages = new[]
         {
@@ -100,7 +100,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal(45, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal(45, cpu.GetSnapshot().Temperature);
         Assert.Equal([new CpuCoreTemperature(0, 42), new CpuCoreTemperature(1, 43)], cpu.GetSnapshot().CoreTemperatures);
     }
 
@@ -120,7 +120,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal(51, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal(51, cpu.GetSnapshot().Temperature);
         Assert.Equal([new CpuCoreTemperature(0, 49), new CpuCoreTemperature(1, 49)], cpu.GetSnapshot().CoreTemperatures);
     }
 
@@ -162,8 +162,8 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("Unknown CPU", cpu.GetSnapshot().CpuName);
-        Assert.Equal(3200.0, cpu.GetSnapshot().CpuSpeed);
+        Assert.Equal("Unknown CPU", cpu.GetSnapshot().Name);
+        Assert.Equal(3200.0, cpu.GetSnapshot().Speed);
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public class CpuTelemetryTests
         cpu.Update();
 
         // overall = 45, avg of raw temps = (42) / 1 = 42 → all 4 cores get 42
-        Assert.Equal(45, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal(45, cpu.GetSnapshot().Temperature);
         Assert.Equal(4, cpu.GetSnapshot().CoreTemperatures.Length);
         Assert.All(cpu.GetSnapshot().CoreTemperatures, t => Assert.Equal(42, t.Temperature));
     }
@@ -214,10 +214,10 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("Error", cpu.GetSnapshot().CpuName);
-        Assert.Equal(0, cpu.GetSnapshot().CpuSpeed);
-        Assert.Equal(0, cpu.GetSnapshot().CpuUsage);
-        Assert.Equal(0, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal("Error", cpu.GetSnapshot().Name);
+        Assert.Equal(0, cpu.GetSnapshot().Speed);
+        Assert.Equal(0, cpu.GetSnapshot().Usage);
+        Assert.Equal(0, cpu.GetSnapshot().Temperature);
         Assert.Equal(0.0, cpu.GetSnapshot().PowerDraw);
         Assert.Equal([], cpu.GetSnapshot().CoreSpeeds);
         Assert.Equal([], cpu.GetSnapshot().CoreUsages);
@@ -232,9 +232,9 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("Error", cpu.GetSnapshot().CpuName);
-        Assert.Equal(0, cpu.GetSnapshot().CpuSpeed);
-        Assert.Equal(0, cpu.GetSnapshot().CpuUsage);
+        Assert.Equal("Error", cpu.GetSnapshot().Name);
+        Assert.Equal(0, cpu.GetSnapshot().Speed);
+        Assert.Equal(0, cpu.GetSnapshot().Usage);
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal(0, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal(0, cpu.GetSnapshot().Temperature);
         Assert.All(cpu.GetSnapshot().CoreTemperatures, t => Assert.Equal(0, t.Temperature));
     }
 

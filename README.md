@@ -126,9 +126,9 @@ Platform-internal types (such as `CpuTimeTicks`) live in their respective platfo
 | Record              | Fields                                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `TelemetrySnapshot` | `Cpu`, `Drive`, `Gpu`, `Memory`, `Network`, `Process`, `System`                                                  |
-| `CpuSnapshot`       | `CpuName`, `CpuSpeed`, `CpuUsage`, `CpuTemperature`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemperatures` |
+| `CpuSnapshot`       | `Name`, `Speed`, `Usage`, `Temperature`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemperatures` |
 | `DriveSnapshot`     | `Mounts`                                                                                                         |
-| `GpuSnapshot`       | `GpuName`, `GpuUsage`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `GpuTemperature`, `PowerState`, `PowerDraw`   |
+| `GpuSnapshot`       | `Name`, `Usage`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `Temperature`, `PowerState`, `PowerDraw`   |
 | `MemorySnapshot`    | `Total`, `Free`, `Available`, `Used`, `Cached`, `SwapTotal`, `SwapFree`                                          |
 | `NetworkSnapshot`   | `DownloadSpeed`, `UploadSpeed`, `Networks`                                                                       |
 | `ProcessSnapshot`   | `TotalProcesses`, `Processes`                                                                                    |

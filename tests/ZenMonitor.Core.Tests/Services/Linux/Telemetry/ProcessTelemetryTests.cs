@@ -51,7 +51,7 @@ public class ProcessTelemetryTests
         Assert.Single(processes);
 
         var p = processes[0];
-        Assert.Equal(1234, p.ProcessId);
+        Assert.Equal(1234, p.Id);
         Assert.Equal("test-program", p.Program);
         Assert.Equal("test-program --flag value", p.Command);
         Assert.Equal("testuser", p.User);
@@ -107,7 +107,7 @@ public class ProcessTelemetryTests
             "Name:\tproc-two\n" +
             "State:\tS (sleeping)\n" +
             "Tgid:\t5678\n" +
-            "ProcessId:\t5678\n" +
+            "Pid:\t5678\n" +
             "Threads:\t3\n" +
             "Uid:\t0\t0\t0\t0\n" +
             "VmRSS:\t2048 kB\n"
@@ -129,7 +129,7 @@ public class ProcessTelemetryTests
         Assert.Equal(2, processes.Length);
 
         // PID 1234
-        var p1 = processes.Single(p => p.ProcessId == 1234);
+        var p1 = processes.Single(p => p.Id == 1234);
         Assert.Equal("test-program", p1.Program);
         Assert.Equal("proc-one", p1.Command);
         Assert.Equal("testuser", p1.User);
@@ -138,7 +138,7 @@ public class ProcessTelemetryTests
         Assert.Equal(10, p1.MemoryUsage);
 
         // PID 5678
-        var p2 = processes.Single(p => p.ProcessId == 5678);
+        var p2 = processes.Single(p => p.Id == 5678);
         Assert.Equal("proc-two", p2.Program);
         Assert.Equal("/usr/bin/proc-two", p2.Command);
         Assert.Equal("root", p2.User);
@@ -185,7 +185,7 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "status"), new MockFileData(
             "Name:\t\n" + // empty name
             "State:\tR (running)\n" +
-            "ProcessId:\t9999\n" +
+            "Pid:\t9999\n" +
             "Threads:\t1\n" +
             "Uid:\t0\t0\t0\t0\n" +
             "VmRSS:\t0 kB\n"
@@ -234,7 +234,7 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "status"), new MockFileData(
             "Name:\tweird\n" +
             "State:\tQ (weird)\n" + // Q is not a known state
-            "ProcessId:\t1111\n" +
+            "Pid:\t1111\n" +
             "Threads:\t1\n" +
             "Uid:\t0\t0\t0\t0\n" +
             "VmRSS:\t0 kB\n"

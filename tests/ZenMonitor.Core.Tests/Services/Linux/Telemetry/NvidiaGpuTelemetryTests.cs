@@ -31,12 +31,12 @@ public class NvidiaGpuTelemetryTests
         var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
-        Assert.Equal("GeForce RTX 4090", gpu.GetSnapshot().GpuName);
-        Assert.Equal(12, gpu.GetSnapshot().GpuUsage);
+        Assert.Equal("GeForce RTX 4090", gpu.GetSnapshot().Name);
+        Assert.Equal(12, gpu.GetSnapshot().Usage);
         Assert.Equal(6, gpu.GetSnapshot().UsageMemory);
         Assert.Equal(1024.0, gpu.GetSnapshot().MemoryUsed);
         Assert.Equal(24576.0, gpu.GetSnapshot().MemoryTotal);
-        Assert.Equal(72, gpu.GetSnapshot().GpuTemperature);
+        Assert.Equal(72, gpu.GetSnapshot().Temperature);
         Assert.Equal("P0", gpu.GetSnapshot().PowerState);
         Assert.Equal(450.00, gpu.GetSnapshot().PowerDraw);
     }
@@ -51,12 +51,12 @@ public class NvidiaGpuTelemetryTests
         var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
-        Assert.Equal("", gpu.GetSnapshot().GpuName);
-        Assert.Equal(0, gpu.GetSnapshot().GpuUsage);
+        Assert.Equal("", gpu.GetSnapshot().Name);
+        Assert.Equal(0, gpu.GetSnapshot().Usage);
         Assert.Equal(0, gpu.GetSnapshot().UsageMemory);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryUsed);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryTotal);
-        Assert.Equal(0, gpu.GetSnapshot().GpuTemperature);
+        Assert.Equal(0, gpu.GetSnapshot().Temperature);
         Assert.Equal("", gpu.GetSnapshot().PowerState);
         Assert.Equal(0.0, gpu.GetSnapshot().PowerDraw);
     }
@@ -72,12 +72,12 @@ public class NvidiaGpuTelemetryTests
         var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
-        Assert.Equal("", gpu.GetSnapshot().GpuName);
-        Assert.Equal(0, gpu.GetSnapshot().GpuUsage);
+        Assert.Equal("", gpu.GetSnapshot().Name);
+        Assert.Equal(0, gpu.GetSnapshot().Usage);
         Assert.Equal(0, gpu.GetSnapshot().UsageMemory);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryUsed);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryTotal);
-        Assert.Equal(0, gpu.GetSnapshot().GpuTemperature);
+        Assert.Equal(0, gpu.GetSnapshot().Temperature);
         Assert.Equal("", gpu.GetSnapshot().PowerState);
         Assert.Equal(0.0, gpu.GetSnapshot().PowerDraw);
     }
@@ -93,12 +93,12 @@ public class NvidiaGpuTelemetryTests
         var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
-        Assert.Equal("", gpu.GetSnapshot().GpuName);
-        Assert.Equal(0, gpu.GetSnapshot().GpuUsage);
+        Assert.Equal("", gpu.GetSnapshot().Name);
+        Assert.Equal(0, gpu.GetSnapshot().Usage);
         Assert.Equal(0, gpu.GetSnapshot().UsageMemory);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryUsed);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryTotal);
-        Assert.Equal(0, gpu.GetSnapshot().GpuTemperature);
+        Assert.Equal(0, gpu.GetSnapshot().Temperature);
         Assert.Equal("", gpu.GetSnapshot().PowerState);
         Assert.Equal(0.0, gpu.GetSnapshot().PowerDraw);
     }
@@ -114,12 +114,12 @@ public class NvidiaGpuTelemetryTests
         var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
-        Assert.Equal("My GPU", gpu.GetSnapshot().GpuName);
-        Assert.Equal(0, gpu.GetSnapshot().GpuUsage);
+        Assert.Equal("My GPU", gpu.GetSnapshot().Name);
+        Assert.Equal(0, gpu.GetSnapshot().Usage);
         Assert.Equal(0, gpu.GetSnapshot().UsageMemory);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryUsed);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryTotal);
-        Assert.Equal(0, gpu.GetSnapshot().GpuTemperature);
+        Assert.Equal(0, gpu.GetSnapshot().Temperature);
         Assert.Equal("P8", gpu.GetSnapshot().PowerState);
         Assert.Equal(0.0, gpu.GetSnapshot().PowerDraw);
     }

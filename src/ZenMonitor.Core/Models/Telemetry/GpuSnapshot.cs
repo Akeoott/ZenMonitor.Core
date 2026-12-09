@@ -6,21 +6,21 @@ namespace ZenMonitor.Core.Models.Telemetry;
 /// <summary>
 /// A snapshot of all GPU metrics collected at a single point in time.
 /// </summary>
-/// <param name="GpuName">GPU model name.</param>
-/// <param name="GpuUsage">GPU core utilization percentage (0-100).</param>
+/// <param name="Name">GPU model name.</param>
+/// <param name="Usage">GPU core utilization percentage (0-100).</param>
 /// <param name="UsageMemory">GPU memory utilization percentage (0-100).</param>
 /// <param name="MemoryUsed">GPU memory used in megabytes.</param>
 /// <param name="MemoryTotal">Total GPU memory in megabytes.</param>
-/// <param name="GpuTemperature">GPU temperature in degrees Celsius.</param>
+/// <param name="Temperature">GPU temperature in degrees Celsius.</param>
 /// <param name="PowerState">GPU power state (e.g. P0, P2, P8).</param>
 /// <param name="PowerDraw">Current GPU power draw in watts.</param>
 public record GpuSnapshot(
-    string GpuName,
-    int GpuUsage,
+    string Name,
+    int Usage,
     int UsageMemory,
     double MemoryUsed,
     double MemoryTotal,
-    int GpuTemperature,
+    int Temperature,
     string PowerState,
     double PowerDraw
 );

@@ -27,19 +27,19 @@ public record CpuCoreTemperature(int Index, int Temperature);
 /// <summary>
 /// A snapshot of all CPU metrics collected at a single point in time.
 /// </summary>
-/// <param name="CpuName">CPU model name string.</param>
-/// <param name="CpuSpeed">Overall CPU frequency in MHz.</param>
-/// <param name="CpuUsage">Overall CPU usage percentage.</param>
-/// <param name="CpuTemperature">Overall CPU temperature in degrees Celsius.</param>
+/// <param name="Name">CPU model name string.</param>
+/// <param name="Speed">Overall CPU frequency in MHz.</param>
+/// <param name="Usage">Overall CPU usage percentage.</param>
+/// <param name="Temperature">Overall CPU temperature in degrees Celsius.</param>
 /// <param name="PowerDraw">Current CPU package power draw in watts.</param>
 /// <param name="CoreSpeeds">Per-core frequency measurements.</param>
 /// <param name="CoreUsages">Per-core usage percentages.</param>
 /// <param name="CoreTemperatures">Per-core or per-CCD temperature readings.</param>
 public record CpuSnapshot(
-    string CpuName,
-    double CpuSpeed,
-    int CpuUsage,
-    int CpuTemperature,
+    string Name,
+    double Speed,
+    int Usage,
+    int Temperature,
     double PowerDraw,
     CpuCoreSpeed[] CoreSpeeds,
     CpuCoreUsage[] CoreUsages,

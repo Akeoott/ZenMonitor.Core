@@ -50,8 +50,8 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("AMD Ryzen 7 7800X3D 8-Core Processor", cpu.GetSnapshot().CpuName);
-        Assert.Equal(4200, cpu.GetSnapshot().CpuSpeed);
+        Assert.Equal("AMD Ryzen 7 7800X3D 8-Core Processor", cpu.GetSnapshot().Name);
+        Assert.Equal(4200, cpu.GetSnapshot().Speed);
     }
 
     [Fact]
@@ -66,13 +66,13 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal(0, cpu.GetSnapshot().CpuUsage);
+        Assert.Equal(0, cpu.GetSnapshot().Usage);
 
         // Second snapshot: diffTotal = (2100+3100)-(2000+3000) = 200, diffIdle = 1100-1000 = 100, usage = (200-100)/200*100 = 50%
         SetupStdTicks(1100, 2100, 3100);
         cpu.Update();
 
-        Assert.Equal(50, cpu.GetSnapshot().CpuUsage);
+        Assert.Equal(50, cpu.GetSnapshot().Usage);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal(65, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal(65, cpu.GetSnapshot().Temperature);
         Assert.Equal([new CpuCoreTemperature(0, 65), new CpuCoreTemperature(1, 65)], cpu.GetSnapshot().CoreTemperatures);
         Assert.Equal(46.03, cpu.GetSnapshot().PowerDraw);
     }
@@ -133,7 +133,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal(0, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal(0, cpu.GetSnapshot().Temperature);
         Assert.Equal([new CpuCoreTemperature(0, 0), new CpuCoreTemperature(1, 0)], cpu.GetSnapshot().CoreTemperatures);
     }
 
@@ -145,9 +145,9 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("Error", cpu.GetSnapshot().CpuName);
-        Assert.Equal(0, cpu.GetSnapshot().CpuUsage);
-        Assert.Equal(0, cpu.GetSnapshot().CpuTemperature);
+        Assert.Equal("Error", cpu.GetSnapshot().Name);
+        Assert.Equal(0, cpu.GetSnapshot().Usage);
+        Assert.Equal(0, cpu.GetSnapshot().Temperature);
         Assert.Equal(0, cpu.GetSnapshot().PowerDraw);
         Assert.Equal([], cpu.GetSnapshot().CoreSpeeds);
         Assert.Equal([], cpu.GetSnapshot().CoreUsages);

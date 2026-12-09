@@ -27,12 +27,12 @@ public class AmdGpuTelemetryTests
 
         gpu.Update();
 
-        Assert.Equal("", gpu.GetSnapshot().GpuName);
-        Assert.Equal(0, gpu.GetSnapshot().GpuUsage);
+        Assert.Equal("", gpu.GetSnapshot().Name);
+        Assert.Equal(0, gpu.GetSnapshot().Usage);
         Assert.Equal(0, gpu.GetSnapshot().UsageMemory);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryUsed);
         Assert.Equal(0.0, gpu.GetSnapshot().MemoryTotal);
-        Assert.Equal(0, gpu.GetSnapshot().GpuTemperature);
+        Assert.Equal(0, gpu.GetSnapshot().Temperature);
         Assert.Equal("", gpu.GetSnapshot().PowerState);
         Assert.Equal(0.0, gpu.GetSnapshot().PowerDraw);
     }
