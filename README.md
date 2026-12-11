@@ -1,9 +1,9 @@
 ![ZenMonitor.Core](https://raw.githubusercontent.com/Akeoott/ZenMonitor.Core/refs/heads/main/assets/images/ZenMonitor.Core.svg)
 
-**[ZenMonitor.Core on GitHub](https://github.com/Akeoott/ZenMonitor.Core/) |
+**[ZenMonitor on GitHub](https://github.com/Akeoott/ZenMonitor/) |
 [ZenMonitor.Core on NuGet](https://www.nuget.org/packages/ZenMonitor.Core/)**
 
-# ZenMonitor.Core
+### A system monitor made to be tiny, native and fast
 
 [![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/Akeoott/ZenMonitor.Core?style=for-the-badge&logoSize=auto&labelColor=%231a1b1f)](https://www.codefactor.io/repository/github/akeoott/ZenMonitor.Core)
 [![Code Coverage](https://img.shields.io/codecov/c/github/Akeoott/ZenMonitor.Core?style=for-the-badge&logoSize=auto&labelColor=%231d1b16)](https://codecov.io/gh/Akeoott/ZenMonitor.Core)
