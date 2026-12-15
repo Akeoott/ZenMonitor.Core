@@ -14,6 +14,6 @@ internal sealed class Options
     public required IEnumerable<string> DumpCategories { get; set; }
 
     [Option('v', "verbosity", Default = "debug",
-        HelpText = "Configure log level\n(verbose, debug, info, warn, error, fatal)")]
+        HelpText = "Configure log level\n(trace, debug, info, warn, error, fatal)")]
     public string? LogLevel { get; set; } = "debug";
 }
