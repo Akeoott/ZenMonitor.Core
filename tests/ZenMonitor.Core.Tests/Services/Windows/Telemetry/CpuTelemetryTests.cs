@@ -11,8 +11,8 @@ using Xunit;
 
 using ZenMonitor.Core.Models.Telemetry;
 using ZenMonitor.Core.Windows.Models;
-using ZenMonitor.Core.Windows.Services.Telemetry;
 using ZenMonitor.Core.Windows.Platform;
+using ZenMonitor.Core.Windows.Services.Telemetry;
 
 namespace ZenMonitor.Core.Tests.Services.Windows.Telemetry;
 
