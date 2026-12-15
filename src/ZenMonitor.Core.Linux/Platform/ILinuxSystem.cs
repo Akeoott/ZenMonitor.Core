@@ -24,7 +24,7 @@ public interface ILinuxSystem
     /// <param name="arguments">
     /// Command-line arguments to pass.<br/>
     /// NOTE: each arg has to be its own string.<br/>
-    /// e.g. RunProcess("command" "--flag" "arg" "--other-flag")
+    /// e.g. RunProcess("command", "--flag", "arg", "--other-flag")
     /// </param>
     /// <returns>A <see cref="ProcessResult"/> containing the captured results.</returns>
     ProcessResult RunProcess(string fileName, params string[] arguments);
