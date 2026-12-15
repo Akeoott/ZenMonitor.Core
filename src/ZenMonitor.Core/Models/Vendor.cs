@@ -6,7 +6,7 @@ namespace ZenMonitor.Core.Models;
 /// <summary>
 /// Known vendors for hardware-specific implementation selection.
 /// </summary>
-public enum Vendor
+internal enum Vendor
 {
     /// <summary>Vendor could not be detected or is unsupported.</summary>
     Unknown,
