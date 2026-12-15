@@ -1,21 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <RootNamespace>ZenMonitor.Core.Hosting</RootNamespace>
-    <IsAotCompatible>true</IsAotCompatible>
-
-    <!-- NuGet Package Metadata -->
-    <PackageId>ZenMonitor.Core.Hosting</PackageId>
-    <Description>Auto-detection and DI registration for ZenMonitor.Core platform services.</Description>
-    <PackageTags>system-monitoring;telemetry;hardware;hosting;di</PackageTags>
+    <Description>
+      Auto-detection and DI registration for ZenMonitor.Core platform services.
+    </Description>
+    <PackageTags>$(PackageTags);hosting;dependency-injection</PackageTags>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildThisFileDirectory)..\..\LICENSE.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="System.IO.Abstractions" />
