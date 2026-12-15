@@ -94,33 +94,38 @@ internal sealed class MethodExecutor(ITelemetryHub telemetry)
         }
 
         if (element.ValueKind == JsonValueKind.Object)
+            WriteObject(builder, element, depth);
+        else
+            WriteArray(builder, element, depth);
+    }
+
+    private static void WriteObject(StringBuilder builder, JsonElement element, int depth)
+    {
+        if (!element.EnumerateObject().Any())
         {
-            if (!element.EnumerateObject().Any())
-            {
-                builder.Append("{}");
-                return;
-            }
-
-            builder.Append('{');
-            var first = true;
-            foreach (var property in element.EnumerateObject())
-            {
-                if (!first)
-                    builder.Append(',');
-                first = false;
-
-                builder.Append('\n');
-                builder.Append(' ', (depth + 1) * 2);
-                builder.Append(JsonSerializer.Serialize(property.Name));
-                builder.Append(": ");
-                WriteElement(builder, property.Value, depth + 1);
-            }
-            builder.Append('\n');
-            builder.Append(' ', depth * 2);
-            builder.Append('}');
+            builder.Append("{}");
             return;
         }
 
+        builder.Append('{');
+        var first = true;
+        foreach (var property in element.EnumerateObject())
+        {
+            if (!first)
+                builder.Append(',');
+            first = false;
+
+            WriteIndent(builder, depth + 1);
+            builder.Append(JsonSerializer.Serialize(property.Name));
+            builder.Append(": ");
+            WriteElement(builder, property.Value, depth + 1);
+        }
+        WriteIndent(builder, depth);
+        builder.Append('}');
+    }
+
+    private static void WriteArray(StringBuilder builder, JsonElement element, int depth)
+    {
         if (element.GetArrayLength() == 0)
         {
             builder.Append("[]");
@@ -128,20 +133,24 @@ internal sealed class MethodExecutor(ITelemetryHub telemetry)
         }
 
         builder.Append('[');
-        var firstItem = true;
+        var first = true;
         foreach (var item in element.EnumerateArray())
         {
-            if (!firstItem)
+            if (!first)
                 builder.Append(',');
-            firstItem = false;
+            first = false;
 
-            builder.Append('\n');
-            builder.Append(' ', (depth + 1) * 2);
+            WriteIndent(builder, depth + 1);
             WriteElement(builder, item, depth + 1);
         }
+        WriteIndent(builder, depth);
+        builder.Append(']');
+    }
+
+    private static void WriteIndent(StringBuilder builder, int depth)
+    {
         builder.Append('\n');
         builder.Append(' ', depth * 2);
-        builder.Append(']');
     }
 
     private static void DelayWithSpace()
