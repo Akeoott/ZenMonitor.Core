@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Collections.Generic;
-
 using CommandLine;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -17,36 +15,56 @@ namespace ZenMonitor.Core.Debug;
 
 internal static class Program
 {
-    internal static int Main(string[]? args)
+    private const string LogTemplate = "[{Timestamp:HH:mm:ss.fff zzz}] [{Level:u3}] [{SourceContext}] {Message:lj}{NewLine}{Exception}";
+
+    internal static int Main(string[] args)
     {
+        var exitCode = 1;
         Parser.Default.ParseArguments<Options>(args)
-            .WithParsed(RunOptions)
-            .WithNotParsed(HandleParseError);
-        return 0;
+            .WithParsed(opts => exitCode = RunOptions(opts));
+        return exitCode;
     }
 
-    private static void RunOptions(Options opts)
+    private static int RunOptions(Options opts)
     {
-        const string logTemplate = "[{Timestamp:HH:mm:ss.fff zzz}] [{Level:u3}] [{SourceContext}] {Message:lj}{NewLine}{Exception}";
-        var loggerConfig = new LoggerConfiguration().MinimumLevel.Is(ParseSerilogLevel(opts.LogLevel));
-        loggerConfig.WriteTo.Console(outputTemplate: logTemplate);
-        Log.Logger = loggerConfig.CreateLogger();
-
-        var services = new ServiceCollection();
-        services.AddLogging(builder =>
+        var logLevel = ParseLogLevel(opts.LogLevel);
+        if (logLevel is null)
         {
-            builder.ClearProviders();
-            builder.AddSerilog(dispose: true);
-        });
-        services.AddZenMonitor();
-        services.AddTransient<MethodExecutor>();
+            Console.Error.WriteLine($"Invalid log level: {opts.LogLevel}");
+            return 1;
+        }
 
-        using var serviceProvider = services.BuildServiceProvider();
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Is(logLevel.Value)
+            .WriteTo.Console(outputTemplate: LogTemplate)
+            .CreateLogger();
+
         try
         {
-            var executer = serviceProvider.GetRequiredService<MethodExecutor>();
-            executer.Execute(opts);
+            var services = new ServiceCollection();
+            services.AddLogging(builder =>
+            {
+                builder.ClearProviders();
+                builder.AddSerilog(dispose: false);
+            });
+            services.AddZenMonitor();
+            services.AddTransient<MethodExecutor>();
+
+            using var serviceProvider = services.BuildServiceProvider();
+            var executor = serviceProvider.GetRequiredService<MethodExecutor>();
+            executor.Execute(opts);
             Log.Information("Application finished, bye bye!");
+            return 0;
+        }
+        catch (ArgumentException ex)
+        {
+            Log.Error("{Message}", ex.Message);
+            return 1;
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Application terminated unexpectedly");
+            return 1;
         }
         finally
         {
@@ -54,22 +72,15 @@ internal static class Program
         }
     }
 
-    private static void HandleParseError(IEnumerable<Error> errs)
+    private static LogEventLevel? ParseLogLevel(string? level) => level?.ToLowerInvariant() switch
     {
-        Log.Error("Arguments are invalid: {}", errs);
-    }
-
-    private static LogEventLevel ParseSerilogLevel(string? level)
-    {
-        return level?.ToLowerInvariant() switch
-        {
-            "v" or "verbose" => LogEventLevel.Verbose,
-            "d" or "debug" => LogEventLevel.Debug,
-            "i" or "info" or "information" => LogEventLevel.Information,
-            "w" or "warn" or "warning" => LogEventLevel.Warning,
-            "e" or "error" => LogEventLevel.Error,
-            "f" or "fatal" => LogEventLevel.Fatal,
-            _ => LogEventLevel.Information
-        };
-    }
+        "t" or "trace" => LogEventLevel.Verbose,
+        "d" or "debug" => LogEventLevel.Debug,
+        "i" or "info" or "information" => LogEventLevel.Information,
+        "w" or "warn" or "warning" => LogEventLevel.Warning,
+        "e" or "error" => LogEventLevel.Error,
+        "f" or "fatal" => LogEventLevel.Fatal,
+        null or "" => LogEventLevel.Debug,
+        _ => null,
+    };
 }
