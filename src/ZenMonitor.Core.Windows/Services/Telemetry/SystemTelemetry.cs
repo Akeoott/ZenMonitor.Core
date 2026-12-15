@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Windows.Services.Telemetry;
 
@@ -12,18 +13,11 @@ namespace ZenMonitor.Core.Windows.Services.Telemetry;
 /// Windows implementation of <see cref="ISystemTelemetry"/>
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class SystemTelemetry(ILogger<SystemTelemetry> logger) : ISystemTelemetry
+public class SystemTelemetry(ILogger<SystemTelemetry> logger)
+    : TelemetrySource<SystemSnapshot>(SystemSnapshot.Empty), ISystemTelemetry
 {
-    private SystemSnapshot _snapshot = new(
-        "", "", 0, 0, 0);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchSystemInfo();
-
-    /// <inheritdoc />
-    public SystemSnapshot GetSnapshot() => _snapshot;
-
-    private SystemSnapshot FetchSystemInfo()
+    protected override SystemSnapshot FetchSnapshot()
     {
         try
         {

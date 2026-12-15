@@ -16,17 +16,11 @@ namespace ZenMonitor.Core.Windows.Services.Telemetry;
 /// Currently no GPU telemetry is implemented on Windows, so an empty snapshot is returned.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class GpuTelemetry(ILogger<GpuTelemetry> logger) : IGpuTelemetry
+public class GpuTelemetry(ILogger<GpuTelemetry> logger)
+    : TelemetrySource<GpuSnapshot>(GpuSnapshot.Empty), IGpuTelemetry
 {
-    private GpuSnapshot _snapshot = new("", 0, 0, 0.0, 0.0, 0, "", 0.0);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchGpuInfo();
-
-    /// <inheritdoc />
-    public GpuSnapshot GetSnapshot() => _snapshot;
-
-    private GpuSnapshot FetchGpuInfo()
+    protected override GpuSnapshot FetchSnapshot()
     {
         var vendor = VendorDetection.Vendors.Gpu;
         if (vendor == Vendor.Nvidia)
@@ -36,13 +30,13 @@ public class GpuTelemetry(ILogger<GpuTelemetry> logger) : IGpuTelemetry
         else
         {
             logger.LogWarning("GPU vendor {Vendor} is not supported on Windows.", vendor);
-            return new GpuSnapshot("", 0, 0, 0.0, 0.0, 0, "", 0.0);
+            return GpuSnapshot.Empty;
         }
     }
 
     private GpuSnapshot GetNvidia()
     {
         logger.LogWarning("NVIDIA GPU telemetry is not yet implemented on Windows.");
-        return new GpuSnapshot("", 0, 0, 0.0, 0.0, 0, "", 0.0);
+        return GpuSnapshot.Empty;
     }
 }

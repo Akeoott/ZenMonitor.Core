@@ -14,4 +14,16 @@ public sealed record TelemetrySnapshot(
     NetworkSnapshot Network,
     ProcessSnapshot Process,
     SystemSnapshot System
-);
+)
+{
+    /// <summary>Gets an empty combined telemetry snapshot.</summary>
+    public static TelemetrySnapshot Empty { get; } = new(
+        CpuSnapshot.Empty,
+        DriveSnapshot.Empty,
+        GpuSnapshot.Empty,
+        MemorySnapshot.Empty,
+        NetworkSnapshot.Empty,
+        ProcessSnapshot.Empty,
+        SystemSnapshot.Empty
+    );
+}

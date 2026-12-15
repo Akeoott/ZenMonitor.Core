@@ -19,17 +19,11 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 /// Currently only NVIDIA GPUs are supported, via the <c>nvidia-smi</c> CLI tool.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class GpuTelemetry(ILogger<GpuTelemetry> logger, ILinuxSystem utils) : IGpuTelemetry
+public class GpuTelemetry(ILogger<GpuTelemetry> logger, ILinuxSystem utils)
+    : TelemetrySource<GpuSnapshot>(GpuSnapshot.Empty), IGpuTelemetry
 {
-    private GpuSnapshot _snapshot = new("", 0, 0, 0.0, 0.0, 0, "", 0.0);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchGpuInfo();
-
-    /// <inheritdoc />
-    public GpuSnapshot GetSnapshot() => _snapshot;
-
-    private GpuSnapshot FetchGpuInfo()
+    protected override GpuSnapshot FetchSnapshot()
     {
         var vendor = VendorDetection.Vendors.Gpu;
         if (vendor == Vendor.Nvidia)
@@ -39,7 +33,7 @@ public class GpuTelemetry(ILogger<GpuTelemetry> logger, ILinuxSystem utils) : IG
         else
         {
             logger.LogWarning("GPU vendor {Vendor} is not supported on Linux.", vendor);
-            return new GpuSnapshot("", 0, 0, 0.0, 0.0, 0, "", 0.0);
+            return GpuSnapshot.Empty;
         }
     }
 
@@ -74,12 +68,12 @@ public class GpuTelemetry(ILogger<GpuTelemetry> logger, ILinuxSystem utils) : IG
         catch (InvalidOperationException ex)
         {
             logger.LogError(ex, "{ExMessage}", ex.Message);
-            return new GpuSnapshot("", 0, 0, 0.0, 0.0, 0, "", 0.0);
+            return GpuSnapshot.Empty;
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "FetchGpuInfo failed unexpectedly.");
-            return new GpuSnapshot("", 0, 0, 0.0, 0.0, 0, "", 0.0);
+            return GpuSnapshot.Empty;
         }
     }
 }

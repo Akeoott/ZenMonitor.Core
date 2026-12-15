@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Windows.Services.Telemetry;
 
@@ -12,21 +13,15 @@ namespace ZenMonitor.Core.Windows.Services.Telemetry;
 /// Windows implementation of <see cref="INetworkTelemetry"/> that gets all network related telemetry.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class NetworkTelemetry(ILogger<NetworkTelemetry> logger) : INetworkTelemetry
+public class NetworkTelemetry(ILogger<NetworkTelemetry> logger)
+    : TelemetrySource<NetworkSnapshot>(NetworkSnapshot.Empty), INetworkTelemetry
 {
-    private NetworkSnapshot _snapshot = new(0, 0, []);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchNetworkInfo();
-
-    /// <inheritdoc />
-    public NetworkSnapshot GetSnapshot() => _snapshot;
-
-    private NetworkSnapshot FetchNetworkInfo()
+    protected override NetworkSnapshot FetchSnapshot()
     {
         logger.LogTrace("Fetching all Network info...");
         logger.LogInformation("Network has not been implemented yet for windows.");
 
-        return new NetworkSnapshot(0, 0, []);
+        return NetworkSnapshot.Empty;
     }
 }

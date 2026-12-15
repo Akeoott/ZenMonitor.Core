@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 using ZenMonitor.Core.Windows.Models;
 using ZenMonitor.Core.Windows.Platform;
 
@@ -17,21 +18,15 @@ namespace ZenMonitor.Core.Windows.Services.Telemetry;
 /// via native Win32 API calls through <see cref="IWindowsSystem"/>.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class CpuTelemetry(ILogger<CpuTelemetry> logger, IWindowsSystem utils) : ICpuTelemetry
+public class CpuTelemetry(ILogger<CpuTelemetry> logger, IWindowsSystem utils)
+    : TelemetrySource<CpuSnapshot>(CpuSnapshot.Empty), ICpuTelemetry
 {
-    private CpuSnapshot _snapshot = new("", 0, 0, 0, 0, [], [], []);
-
     private CpuTimeTicks _previousTotalTicks = new(0, 0, 0);
     private CpuTimeTicks[] _previousCoreTicks = [];
     private bool _firstRead = true;
 
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchCpuInfo();
-
-    /// <inheritdoc />
-    public CpuSnapshot GetSnapshot() => _snapshot;
-
-    private CpuSnapshot FetchCpuInfo()
+    protected override CpuSnapshot FetchSnapshot()
     {
         try
         {

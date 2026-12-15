@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Linux.Platform;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Linux.Services.Telemetry;
 
@@ -17,19 +18,13 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 /// from <c>/proc/net/dev</c> and <c>/sys/class/net/*/operstate</c>.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils) : INetworkTelemetry
+public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils)
+    : TelemetrySource<NetworkSnapshot>(NetworkSnapshot.Empty), INetworkTelemetry
 {
-    private NetworkSnapshot _snapshot = new(0, 0, []);
-
     private readonly Dictionary<string, (long rx, long tx, DateTime time)> _previousNetStats = [];
 
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchNetworkInfo();
-
-    /// <inheritdoc />
-    public NetworkSnapshot GetSnapshot() => _snapshot;
-
-    private NetworkSnapshot FetchNetworkInfo()
+    protected override NetworkSnapshot FetchSnapshot()
     {
         try
         {
@@ -50,7 +45,7 @@ public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem file
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to fetch network info");
-            return new NetworkSnapshot(0, 0, []);
+            return NetworkSnapshot.Empty;
         }
     }
 

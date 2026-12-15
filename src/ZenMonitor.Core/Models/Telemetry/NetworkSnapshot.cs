@@ -32,4 +32,8 @@ public record NetworkSnapshot(
     long DownloadSpeed,
     long UploadSpeed,
     NetworkAdapter[] Networks
-);
+)
+{
+    /// <summary>Gets an empty network snapshot with zeroed metrics and no interfaces.</summary>
+    public static NetworkSnapshot Empty { get; } = new(0, 0, []);
+}
