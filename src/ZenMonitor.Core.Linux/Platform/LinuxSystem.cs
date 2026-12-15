@@ -9,7 +9,7 @@ using ZenMonitor.Core.Models.Controller;
 namespace ZenMonitor.Core.Linux.Platform;
 
 /// <summary>
-/// Provides system-level helper operations that are abstracted for testability.
+/// Provides platform specific system-level helper operations that are abstracted for testability.
 /// </summary>
 [SupportedOSPlatform("linux")]
 public class LinuxSystem : ILinuxSystem
