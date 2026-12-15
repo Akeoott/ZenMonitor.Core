@@ -9,16 +9,24 @@ using Xunit;
 
 using ZenMonitor.Core.Linux.Services.Telemetry;
 using ZenMonitor.Core.Linux.Platform;
+using ZenMonitor.Core.Models;
 using ZenMonitor.Core.Models.Controller;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 
 [Trait("Platform", "Linux")]
 [SupportedOSPlatform("linux")]
-public class NvidiaGpuTelemetryTests
+[Collection("VendorDetection")]
+public class GpuTelemetryTests
 {
-    private readonly Mock<ILogger<NvidiaGpuTelemetry>> _mockLogger = new();
+    private readonly Mock<ILogger<GpuTelemetry>> _mockLogger = new();
     private readonly Mock<ILinuxSystem> _mockUtils = new();
+
+    public GpuTelemetryTests()
+    {
+        VendorDetection.Vendors = (VendorDetection.Vendors.Cpu, Vendor.Nvidia);
+    }
 
     [Fact]
     public void Expected_ReturnsParsedValues()
@@ -28,7 +36,7 @@ public class NvidiaGpuTelemetryTests
             .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, output, string.Empty));
 
-        var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
+        var gpu = new GpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
         Assert.Equal("GeForce RTX 4090", gpu.GetSnapshot().Name);
@@ -42,13 +50,31 @@ public class NvidiaGpuTelemetryTests
     }
 
     [Fact]
+    public void Expected_AmdVendor_ReturnsEmptySnapshot()
+    {
+        VendorDetection.Vendors = (VendorDetection.Vendors.Cpu, Vendor.Amd);
+
+        var gpu = new GpuTelemetry(_mockLogger.Object, _mockUtils.Object);
+        gpu.Update();
+
+        Assert.Equal("", gpu.GetSnapshot().Name);
+        Assert.Equal(0, gpu.GetSnapshot().Usage);
+        Assert.Equal(0, gpu.GetSnapshot().UsageMemory);
+        Assert.Equal(0.0, gpu.GetSnapshot().MemoryUsed);
+        Assert.Equal(0.0, gpu.GetSnapshot().MemoryTotal);
+        Assert.Equal(0, gpu.GetSnapshot().Temperature);
+        Assert.Equal("", gpu.GetSnapshot().PowerState);
+        Assert.Equal(0.0, gpu.GetSnapshot().PowerDraw);
+    }
+
+    [Fact]
     public void Error_NvidiaSmiFails_ReturnsEmptySnapshot()
     {
         _mockUtils
             .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(1, string.Empty, "Failed to query GPU"));
 
-        var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
+        var gpu = new GpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
         Assert.Equal("", gpu.GetSnapshot().Name);
@@ -69,7 +95,7 @@ public class NvidiaGpuTelemetryTests
             .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, "NVIDIA GPU, 50", string.Empty));
 
-        var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
+        var gpu = new GpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
         Assert.Equal("", gpu.GetSnapshot().Name);
@@ -90,7 +116,7 @@ public class NvidiaGpuTelemetryTests
             .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, "", string.Empty));
 
-        var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
+        var gpu = new GpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
         Assert.Equal("", gpu.GetSnapshot().Name);
@@ -111,7 +137,7 @@ public class NvidiaGpuTelemetryTests
             .Setup(r => r.RunProcess("nvidia-smi", It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new ProcessResult(0, "My GPU, abc, def, ghi, jkl, mno, P8, xyz", string.Empty));
 
-        var gpu = new NvidiaGpuTelemetry(_mockLogger.Object, _mockUtils.Object);
+        var gpu = new GpuTelemetry(_mockLogger.Object, _mockUtils.Object);
         gpu.Update();
 
         Assert.Equal("My GPU", gpu.GetSnapshot().Name);
