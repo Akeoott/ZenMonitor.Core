@@ -82,7 +82,6 @@ internal static class VendorDetection
         };
     }
 
-
     [SupportedOSPlatform("linux")]
     private static Vendor DetectGpuLinux()
     {
