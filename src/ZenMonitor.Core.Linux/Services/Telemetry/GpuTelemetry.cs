@@ -45,7 +45,7 @@ public class GpuTelemetry(ILogger<GpuTelemetry> logger, ILinuxSystem utils) : IG
 
     private GpuSnapshot GetNvidia()
     {
-        logger.LogTrace("Fetching all GpuNvidia info...");
+        logger.LogTrace("Fetching all Gpu info (Nvidia)...");
 
         try
         {
