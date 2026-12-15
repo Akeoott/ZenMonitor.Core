@@ -218,18 +218,11 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
         var rawSensorTemps = new List<CpuCoreTemperature>();
         var overall = 0;
 
-        var vendor = VendorDetection.Vendors.Cpu;
-        Func<string, (int Overall, CpuCoreTemperature[] Temps)>? reader = vendor switch
+        var (reader, expectedSensorName) = VendorDetection.Vendors.Cpu switch
         {
-            Vendor.Intel => ReadIntelTemps,
-            Vendor.Amd => ReadAmdTemps,
-            _ => null,
-        };
-        string? expectedSensorName = vendor switch
-        {
-            Vendor.Intel => "coretemp",
-            Vendor.Amd => "k10temp",
-            _ => null,
+            Vendor.Intel => ((Func<string, (int, CpuCoreTemperature[])>?)ReadIntelTemps, "coretemp"),
+            Vendor.Amd => (ReadAmdTemps, "k10temp"),
+            _ => (null, null),
         };
 
         if (reader is not null && expectedSensorName is not null &&
@@ -239,25 +232,14 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
             {
                 foreach (var hwmonDir in fileSystem.Directory.GetDirectories("/sys/class/hwmon"))
                 {
-                    try
-                    {
-                        var nameFile = fileSystem.Path.Combine(hwmonDir, "name");
-                        if (!fileSystem.File.Exists(nameFile))
-                            continue;
+                    var result = TryReadHwmonDir(hwmonDir, expectedSensorName, reader);
+                    if (result is null)
+                        continue;
 
-                        var name = fileSystem.File.ReadAllText(nameFile).Trim();
-                        if (!string.Equals(name, expectedSensorName, StringComparison.Ordinal))
-                            continue;
-
-                        var (devOverall, devTemps) = reader(hwmonDir);
-                        if (devOverall > overall)
-                            overall = devOverall;
-                        rawSensorTemps.AddRange(devTemps);
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogDebug(ex, "Failed to read hwmon {Dir}", hwmonDir);
-                    }
+                    var (devOverall, devTemps) = result.Value;
+                    if (devOverall > overall)
+                        overall = devOverall;
+                    rawSensorTemps.AddRange(devTemps);
                 }
             }
             catch (Exception ex)
@@ -276,11 +258,35 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
         {
             var avgTemp = rawSensorTemps.Count > 0 ? rawSensorTemps.Average(t => t.Temperature) : overall;
             uniformTemps = [.. Enumerable.Range(0, coreCount).Select(i =>
-                new CpuCoreTemperature(i, (int)Math.Round(avgTemp))
-            )];
+                    new CpuCoreTemperature(i, (int)Math.Round(avgTemp))
+                )];
         }
 
         return (overall, uniformTemps);
+    }
+
+    private (int Overall, CpuCoreTemperature[] Temps)? TryReadHwmonDir(
+        string hwmonDir,
+        string expectedSensorName,
+        Func<string, (int, CpuCoreTemperature[])> reader)
+    {
+        try
+        {
+            var nameFile = fileSystem.Path.Combine(hwmonDir, "name");
+            if (!fileSystem.File.Exists(nameFile))
+                return null;
+
+            var name = fileSystem.File.ReadAllText(nameFile).Trim();
+            if (!string.Equals(name, expectedSensorName, StringComparison.Ordinal))
+                return null;
+
+            return reader(hwmonDir);
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Failed to read hwmon {Dir}", hwmonDir);
+            return null;
+        }
     }
 
     /// <summary>
