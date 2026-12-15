@@ -215,8 +215,8 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
     #region CpuTemps
     private (int overallTemp, CpuCoreTemperature[] coreTemps) ReadCpuTemps(int coreCount)
     {
-        var overall = 0;
         var rawSensorTemps = new List<CpuCoreTemperature>();
+        var overall = 0;
 
         var vendor = VendorDetection.Vendors.Cpu;
         Func<string, (int Overall, CpuCoreTemperature[] Temps)>? reader = vendor switch
