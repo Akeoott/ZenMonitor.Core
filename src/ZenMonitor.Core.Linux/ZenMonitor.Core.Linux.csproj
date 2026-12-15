@@ -1,21 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <RootNamespace>ZenMonitor.Core.Linux</RootNamespace>
-    <IsAotCompatible>true</IsAotCompatible>
-
-    <!-- NuGet Package Metadata -->
-    <PackageId>ZenMonitor.Core.Linux</PackageId>
-    <Description>Linux platform services and implementations for ZenMonitor.Core.</Description>
-    <PackageTags>system-monitoring;telemetry;hardware;linux;service</PackageTags>
+    <Description>
+      Linux platform services and implementations for ZenMonitor.Core.
+    </Description>
+    <PackageTags>$(PackageTags);linux</PackageTags>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildThisFileDirectory)..\..\LICENSE.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="System.IO.Abstractions" />

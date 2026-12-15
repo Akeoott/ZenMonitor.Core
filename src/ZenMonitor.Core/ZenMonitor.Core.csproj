@@ -1,24 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <RootNamespace>ZenMonitor.Core</RootNamespace>
-    <IsAotCompatible>true</IsAotCompatible>
-
-    <!-- NuGet Package Metadata -->
-    <PackageId>ZenMonitor.Core</PackageId>
     <Description>
       Core hardware abstraction interfaces, shared data models, and default
       telemetry hub implementation for the ZenMonitor system telemetry monitor.
     </Description>
-    <PackageTags>system-monitoring;telemetry;hardware;abstraction</PackageTags>
+    <PackageTags>$(PackageTags);abstractions</PackageTags>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildThisFileDirectory)..\..\LICENSE.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="ZenMonitor.Core.Linux" />

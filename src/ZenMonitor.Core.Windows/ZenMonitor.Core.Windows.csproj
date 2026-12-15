@@ -1,22 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <RootNamespace>ZenMonitor.Core.Windows</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <IsAotCompatible>true</IsAotCompatible>
-
-    <!-- NuGet Package Metadata -->
-    <PackageId>ZenMonitor.Core.Windows</PackageId>
-    <Description>Windows platform services and implementations for ZenMonitor.Core.</Description>
-    <PackageTags>system-monitoring;telemetry;hardware;windows;service</PackageTags>
+    <Description>
+      Windows platform services and implementations for ZenMonitor.Core.
+    </Description>
+    <PackageTags>$(PackageTags);windows</PackageTags>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildThisFileDirectory)..\..\LICENSE.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="System.IO.Abstractions" />
