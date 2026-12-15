@@ -11,10 +11,10 @@ internal enum Vendor
     /// <summary>Vendor could not be detected or is unsupported.</summary>
     Unknown,
 
-    /// <summary>AMD hardware.</summary>
+    /// <summary>Amd hardware.</summary>
     Amd,
 
-    /// <summary>NVIDIA hardware.</summary>
+    /// <summary>Nvidia hardware.</summary>
     Nvidia,
 
     /// <summary>Intel hardware.</summary>
