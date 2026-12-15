@@ -7,16 +7,19 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Linux.Platform;
+using ZenMonitor.Core.Models;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Linux.Services.Telemetry;
 
 /// <summary>
-/// Linux implementation of <see cref="IGpuTelemetry"/> for NVIDIA GPUs.
-/// Reads metrics via the <c>nvidia-smi</c> CLI tool.
+/// Linux implementation of <see cref="IGpuTelemetry"/>.
+/// Dispatches to vendor-specific readers based on the detected GPU vendor.
+/// Currently only NVIDIA GPUs are supported, via the <c>nvidia-smi</c> CLI tool.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class NvidiaGpuTelemetry(ILogger<NvidiaGpuTelemetry> logger, ILinuxSystem utils) : IGpuTelemetry
+public class GpuTelemetry(ILogger<GpuTelemetry> logger, ILinuxSystem utils) : IGpuTelemetry
 {
     private GpuSnapshot _snapshot = new("", 0, 0, 0.0, 0.0, 0, "", 0.0);
 
@@ -28,7 +31,21 @@ public class NvidiaGpuTelemetry(ILogger<NvidiaGpuTelemetry> logger, ILinuxSystem
 
     private GpuSnapshot FetchGpuInfo()
     {
-        logger.LogTrace("Fetching all GpuNvidia info...");
+        var vendor = VendorDetection.Vendors.Gpu;
+        if (vendor == Vendor.Nvidia)
+        {
+            return GetNvidia();
+        }
+        else
+        {
+            logger.LogWarning("GPU vendor {Vendor} is not supported on Linux.", vendor);
+            return new GpuSnapshot("", 0, 0, 0.0, 0.0, 0, "", 0.0);
+        }
+    }
+
+    private GpuSnapshot GetNvidia()
+    {
+        logger.LogTrace("Fetching all Gpu info (Nvidia)...");
 
         try
         {

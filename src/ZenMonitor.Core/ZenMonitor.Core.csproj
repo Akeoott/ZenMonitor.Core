@@ -20,4 +20,10 @@
     <None Include="$(MSBuildThisFileDirectory)..\..\LICENSE.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="ZenMonitor.Core.Linux" />
+    <InternalsVisibleTo Include="ZenMonitor.Core.Windows" />
+    <InternalsVisibleTo Include="ZenMonitor.Core.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -11,17 +11,25 @@ using Xunit;
 
 using ZenMonitor.Core.Linux.Services.Telemetry;
 using ZenMonitor.Core.Linux.Platform;
+using ZenMonitor.Core.Models;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 
 [Trait("Platform", "Linux")]
 [SupportedOSPlatform("linux")]
+[Collection("VendorDetection")]
 public class CpuTelemetryTests
 {
     private readonly Mock<ILogger<CpuTelemetry>> _mockLogger = new();
     private readonly MockFileSystem _mockFileSystem = new();
     private readonly Mock<ILinuxSystem> _mockUtils = new();
+
+    public CpuTelemetryTests()
+    {
+        VendorDetection.Vendors = (Vendor.Unknown, VendorDetection.Vendors.Gpu);
+    }
 
     private CpuTelemetry CreateCpu() => new(_mockLogger.Object, _mockFileSystem, _mockUtils.Object);
 
@@ -87,6 +95,7 @@ public class CpuTelemetryTests
     [Fact]
     public void Expected_IntelTemps()
     {
+        VendorDetection.Vendors = (Vendor.Intel, VendorDetection.Vendors.Gpu);
         _mockFileSystem.AddFile("/proc/cpuinfo", new MockFileData(TestData.CpuInfo2Core()));
         _mockFileSystem.AddFile("/proc/stat", new MockFileData(TestData.Stat1()));
         _mockFileSystem.AddFile("/sys/class/hwmon/hwmon0/name", new MockFileData(TestData.HwmonIntelName()));
@@ -107,6 +116,7 @@ public class CpuTelemetryTests
     [Fact]
     public void Expected_AmdTemps()
     {
+        VendorDetection.Vendors = (Vendor.Amd, VendorDetection.Vendors.Gpu);
         _mockFileSystem.AddFile("/proc/cpuinfo", new MockFileData(TestData.CpuInfo2Core()));
         _mockFileSystem.AddFile("/proc/stat", new MockFileData(TestData.Stat1()));
         _mockFileSystem.AddFile("/sys/class/hwmon/hwmon0/name", new MockFileData(TestData.HwmonAmdName()));
@@ -169,6 +179,7 @@ public class CpuTelemetryTests
     [Fact]
     public void Edge_FallsBackToAverageTempWhenCountMismatch()
     {
+        VendorDetection.Vendors = (Vendor.Intel, VendorDetection.Vendors.Gpu);
         // 4-core CPU but hwmon only provides 2 temperature values
         _mockFileSystem.AddFile("/proc/cpuinfo", new MockFileData(
             "processor\t: 0\nmodel name\t: Test CPU\ncpu MHz\t\t: 3200.000\n\n" +
