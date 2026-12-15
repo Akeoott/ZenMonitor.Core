@@ -6,9 +6,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using ZenMonitor.Core.Abstractions;
+using ZenMonitor.Core.Linux.Platform;
 using ZenMonitor.Core.Linux.Services.Controller;
 using ZenMonitor.Core.Linux.Services.Telemetry;
-using ZenMonitor.Core.Linux.Platform;
 
 namespace ZenMonitor.Core.Hosting.Registration;
 

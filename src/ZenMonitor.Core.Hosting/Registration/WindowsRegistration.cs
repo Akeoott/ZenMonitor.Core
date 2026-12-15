@@ -6,8 +6,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using ZenMonitor.Core.Abstractions;
-using ZenMonitor.Core.Windows.Services.Telemetry;
 using ZenMonitor.Core.Windows.Platform;
+using ZenMonitor.Core.Windows.Services.Telemetry;
 
 namespace ZenMonitor.Core.Hosting.Registration;
 
