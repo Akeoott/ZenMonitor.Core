@@ -31,4 +31,8 @@ public record DriveMount(
 /// <param name="Mounts">Array of mounted drive information entries.</param>
 public record DriveSnapshot(
     DriveMount[] Mounts
-);
+)
+{
+    /// <summary>Gets an empty drive snapshot with no mounts.</summary>
+    public static DriveSnapshot Empty { get; } = new([]);
+}

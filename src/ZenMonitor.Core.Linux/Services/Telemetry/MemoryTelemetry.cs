@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Linux.Services.Telemetry;
 
@@ -17,17 +18,11 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 /// from <c>/proc/meminfo</c>.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class MemoryTelemetry(ILogger<MemoryTelemetry> logger, IFileSystem fileSystem) : IMemoryTelemetry
+public class MemoryTelemetry(ILogger<MemoryTelemetry> logger, IFileSystem fileSystem)
+    : TelemetrySource<MemorySnapshot>(MemorySnapshot.Empty), IMemoryTelemetry
 {
-    private MemorySnapshot _snapshot = new(0, 0, 0, 0, 0, 0, 0);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchMemoryInfo();
-
-    /// <inheritdoc />
-    public MemorySnapshot GetSnapshot() => _snapshot;
-
-    private MemorySnapshot FetchMemoryInfo()
+    protected override MemorySnapshot FetchSnapshot()
     {
         try
         {
@@ -81,12 +76,12 @@ public class MemoryTelemetry(ILogger<MemoryTelemetry> logger, IFileSystem fileSy
         catch (KeyNotFoundException ex)
         {
             logger.LogError(ex, "Fetched memory info is missing keys");
-            return new MemorySnapshot(0, 0, 0, 0, 0, 0, 0);
+            return MemorySnapshot.Empty;
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to fetch memory info");
-            return new MemorySnapshot(0, 0, 0, 0, 0, 0, 0);
+            return MemorySnapshot.Empty;
         }
     }
 }

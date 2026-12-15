@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 using ZenMonitor.Core.Windows.Platform;
 
 namespace ZenMonitor.Core.Windows.Services.Telemetry;
@@ -14,17 +15,11 @@ namespace ZenMonitor.Core.Windows.Services.Telemetry;
 /// via native Win32 API calls through <see cref="IWindowsSystem"/>.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class DriveTelemetry(ILogger<DriveTelemetry> logger) : IDriveTelemetry
+public class DriveTelemetry(ILogger<DriveTelemetry> logger)
+    : TelemetrySource<DriveSnapshot>(DriveSnapshot.Empty), IDriveTelemetry
 {
-    private DriveSnapshot _snapshot = new([]);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchDriveInfo();
-
-    /// <inheritdoc />
-    public DriveSnapshot GetSnapshot() => _snapshot;
-
-    private DriveSnapshot FetchDriveInfo()
+    protected override DriveSnapshot FetchSnapshot()
     {
         try
         {
@@ -34,7 +29,7 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger) : IDriveTelemetry
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to fetch Drive info");
-            return new DriveSnapshot([]);
+            return DriveSnapshot.Empty;
         }
     }
 }

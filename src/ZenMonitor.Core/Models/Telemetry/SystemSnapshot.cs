@@ -17,4 +17,8 @@ public record SystemSnapshot(
     double UptimeSeconds,
     int RunningTasks,
     int TotalTasks
-);
+)
+{
+    /// <summary>Gets an empty system snapshot with default values.</summary>
+    public static SystemSnapshot Empty { get; } = new("", "", 0, 0, 0);
+}

@@ -65,4 +65,8 @@ public record ProcessEntry(
 public record ProcessSnapshot(
     int TotalProcesses,
     ProcessEntry[] Processes
-);
+)
+{
+    /// <summary>Gets an empty process snapshot with no processes.</summary>
+    public static ProcessSnapshot Empty { get; } = new(0, []);
+}

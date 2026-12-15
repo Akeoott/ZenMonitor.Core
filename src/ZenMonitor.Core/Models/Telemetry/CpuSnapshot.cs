@@ -44,4 +44,8 @@ public record CpuSnapshot(
     CpuCoreSpeed[] CoreSpeeds,
     CpuCoreUsage[] CoreUsages,
     CpuCoreTemperature[] CoreTemperatures
-);
+)
+{
+    /// <summary>Gets an empty CPU snapshot with default values.</summary>
+    public static CpuSnapshot Empty { get; } = new("", 0, 0, 0, 0, [], [], []);
+}

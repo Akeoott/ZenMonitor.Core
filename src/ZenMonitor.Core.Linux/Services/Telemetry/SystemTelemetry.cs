@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Linux.Services.Telemetry;
 
@@ -15,17 +16,11 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 /// from <c>/proc/sys</c>, <c>/proc/uptime</c>, and <c>/proc/loadavg</c>.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class SystemTelemetry(ILogger<SystemTelemetry> logger, IFileSystem fileSystem) : ISystemTelemetry
+public class SystemTelemetry(ILogger<SystemTelemetry> logger, IFileSystem fileSystem)
+    : TelemetrySource<SystemSnapshot>(SystemSnapshot.Empty), ISystemTelemetry
 {
-    private SystemSnapshot _snapshot = new("", "", 0, 0, 0);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchSystemInfo();
-
-    /// <inheritdoc />
-    public SystemSnapshot GetSnapshot() => _snapshot;
-
-    private SystemSnapshot FetchSystemInfo()
+    protected override SystemSnapshot FetchSnapshot()
     {
         try
         {

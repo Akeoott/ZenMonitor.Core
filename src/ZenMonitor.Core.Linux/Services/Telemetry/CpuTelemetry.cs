@@ -21,10 +21,9 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 /// <c>/proc</c> and <c>/sys</c> filesystems.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils) : ICpuTelemetry
+public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils)
+    : TelemetrySource<CpuSnapshot>(CpuSnapshot.Empty), ICpuTelemetry
 {
-    private CpuSnapshot _snapshot = new("", 0, 0, 0, 0, [], [], []);
-
     private long[] _currentTotalTicks = [];
     private long[] _previousTotalTicks = [];
     private long[][] _currentCoreTicks = [];
@@ -37,12 +36,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
     private bool _raplDiscovered;
 
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchCpuInfo();
-
-    /// <inheritdoc />
-    public CpuSnapshot GetSnapshot() => _snapshot;
-
-    private CpuSnapshot FetchCpuInfo()
+    protected override CpuSnapshot FetchSnapshot()
     {
         try
         {

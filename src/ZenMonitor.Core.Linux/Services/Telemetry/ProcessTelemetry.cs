@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Linux.Platform;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Linux.Services.Telemetry;
 
@@ -19,20 +20,15 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 /// from the <c>/proc</c> filesystem.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils) : IProcessTelemetry
+public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils)
+    : TelemetrySource<ProcessSnapshot>(ProcessSnapshot.Empty), IProcessTelemetry
 {
-    private ProcessSnapshot _snapshot = new(0, []);
     private readonly Dictionary<int, CpuCacheEntry> _cpuCache = new();
     private Dictionary<int, string> _userMap = new();
     private DateTime _lastUserMapUpdate = DateTime.MinValue;
 
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchProcessInfo();
-
-    /// <inheritdoc />
-    public ProcessSnapshot GetSnapshot() => _snapshot;
-
-    private ProcessSnapshot FetchProcessInfo()
+    protected override ProcessSnapshot FetchSnapshot()
     {
         var utcNow = utils.UtcNow;
         var newProcessList = new List<ProcessEntry>();
@@ -47,7 +43,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
 
         try
         {
-            if (!fileSystem.Directory.Exists("/proc")) return new ProcessSnapshot(0, []);
+            if (!fileSystem.Directory.Exists("/proc")) return ProcessSnapshot.Empty;
 
             foreach (var dir in fileSystem.Directory.EnumerateDirectories("/proc"))
             {
@@ -95,7 +91,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
         catch (Exception ex)
         {
             logger.LogError(ex, "Error enumerating processes");
-            return new ProcessSnapshot(0, []);
+            return ProcessSnapshot.Empty;
         }
         finally
         {

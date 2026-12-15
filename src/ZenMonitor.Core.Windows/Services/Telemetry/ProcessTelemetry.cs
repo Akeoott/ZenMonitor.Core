@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Windows.Services.Telemetry;
 
@@ -14,19 +15,13 @@ namespace ZenMonitor.Core.Windows.Services.Telemetry;
 /// implementation is pending.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class ProcessTelemetry(ILogger<ProcessTelemetry> logger) : IProcessTelemetry
+public class ProcessTelemetry(ILogger<ProcessTelemetry> logger)
+    : TelemetrySource<ProcessSnapshot>(ProcessSnapshot.Empty), IProcessTelemetry
 {
-    private ProcessSnapshot _snapshot = new(0, []);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchProcessInfo();
-
-    /// <inheritdoc />
-    public ProcessSnapshot GetSnapshot() => _snapshot;
-
-    private ProcessSnapshot FetchProcessInfo()
+    protected override ProcessSnapshot FetchSnapshot()
     {
         logger.LogWarning("IProcessTelemetry not implemented yet. Returning empty snapshot.");
-        return new ProcessSnapshot(0, []);
+        return ProcessSnapshot.Empty;
     }
 }

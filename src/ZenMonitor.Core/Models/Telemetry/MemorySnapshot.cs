@@ -22,4 +22,8 @@ public record MemorySnapshot(
     double Cached,
     double SwapTotal,
     double SwapFree
-);
+)
+{
+    /// <summary>Gets an empty memory snapshot with zeroed metrics.</summary>
+    public static MemorySnapshot Empty { get; } = new(0, 0, 0, 0, 0, 0, 0);
+}

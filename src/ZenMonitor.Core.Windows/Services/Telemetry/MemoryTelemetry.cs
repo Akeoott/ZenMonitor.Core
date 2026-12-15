@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Windows.Services.Telemetry;
 
@@ -12,17 +13,11 @@ namespace ZenMonitor.Core.Windows.Services.Telemetry;
 /// Windows implementation of <see cref="IMemoryTelemetry"/>
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class MemoryTelemetry(ILogger<MemoryTelemetry> logger) : IMemoryTelemetry
+public class MemoryTelemetry(ILogger<MemoryTelemetry> logger)
+    : TelemetrySource<MemorySnapshot>(MemorySnapshot.Empty), IMemoryTelemetry
 {
-    private MemorySnapshot _snapshot = new(0, 0, 0, 0, 0, 0, 0);
-
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchMemoryInfo();
-
-    /// <inheritdoc />
-    public MemorySnapshot GetSnapshot() => _snapshot;
-
-    private MemorySnapshot FetchMemoryInfo()
+    protected override MemorySnapshot FetchSnapshot()
     {
         try
         {
@@ -32,7 +27,7 @@ public class MemoryTelemetry(ILogger<MemoryTelemetry> logger) : IMemoryTelemetry
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to fetch Memory info");
-            return new MemorySnapshot(0, 0, 0, 0, 0, 0, 0);
+            return MemorySnapshot.Empty;
         }
     }
 }

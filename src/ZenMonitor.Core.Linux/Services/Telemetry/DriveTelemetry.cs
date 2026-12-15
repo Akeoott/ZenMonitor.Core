@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Linux.Platform;
 using ZenMonitor.Core.Models.Telemetry;
+using ZenMonitor.Core.Services;
 
 namespace ZenMonitor.Core.Linux.Services.Telemetry;
 
@@ -19,19 +20,13 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 /// information from <c>df</c> and disk I/O stats from <c>/proc/diskstats</c>.
 /// </summary>
 [SupportedOSPlatform("linux")]
-public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils) : IDriveTelemetry
+public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils)
+    : TelemetrySource<DriveSnapshot>(DriveSnapshot.Empty), IDriveTelemetry
 {
-    private DriveSnapshot _snapshot = new([]);
-
     private readonly Dictionary<string, (long ioTime, DateTime time)> _previousDiskStats = [];
 
     /// <inheritdoc />
-    public void Update() => _snapshot = FetchDriveInfo();
-
-    /// <inheritdoc />
-    public DriveSnapshot GetSnapshot() => _snapshot;
-
-    private DriveSnapshot FetchDriveInfo()
+    protected override DriveSnapshot FetchSnapshot()
     {
         logger.LogTrace("Fetching all Drive info...");
 
