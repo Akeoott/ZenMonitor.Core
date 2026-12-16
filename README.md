@@ -111,7 +111,7 @@ It's a great aid to test if something works or not, independently from unit test
 ### Technical Details
 
 - **License**: [LGPL-3.0](LICENSE.md)
-- **Stack**: C# 100%, built using .NET 11.0.100
+- **Stack**: C# 100%, built using .NET 11.0.101
 - **Platform Support**: Linux (Windows is currently WIP)
 - **Nuget Dependencies**: All listed in [Directory.Packages.props](Directory.Packages.props)
 - **AOT Compilation**: Fully Supported
@@ -123,16 +123,16 @@ Platform-internal types (such as `CpuTimeTicks`) live in their respective platfo
 
 ### Telemetry Records
 
-| Record              | Fields                                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `TelemetrySnapshot` | `Cpu`, `Drive`, `Gpu`, `Memory`, `Network`, `Process`, `System`                                                  |
-| `CpuSnapshot`       | `Name`, `Speed`, `Usage`, `Temperature`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemperatures` |
-| `DriveSnapshot`     | `Mounts`                                                                                                         |
-| `GpuSnapshot`       | `Name`, `Usage`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `Temperature`, `PowerState`, `PowerDraw`   |
-| `MemorySnapshot`    | `Total`, `Free`, `Available`, `Used`, `Cached`, `SwapTotal`, `SwapFree`                                          |
-| `NetworkSnapshot`   | `DownloadSpeed`, `UploadSpeed`, `Networks`                                                                       |
-| `ProcessSnapshot`   | `TotalProcesses`, `Processes`                                                                                    |
-| `SystemSnapshot`    | `KernelVersion`, `Hostname`, `UptimeSeconds`, `RunningTasks`, `TotalTasks`                                       |
+| Record              | Fields                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `TelemetrySnapshot` | `Cpu`, `Drive`, `Gpu`, `Memory`, `Network`, `Process`, `System`                                       |
+| `CpuSnapshot`       | `Name`, `Speed`, `Usage`, `Temperature`, `PowerDraw`, `CoreSpeeds`, `CoreUsages`, `CoreTemperatures`  |
+| `DriveSnapshot`     | `Mounts`                                                                                              |
+| `GpuSnapshot`       | `Name`, `Usage`, `UsageMemory`, `MemoryUsed`, `MemoryTotal`, `Temperature`, `PowerState`, `PowerDraw` |
+| `MemorySnapshot`    | `Total`, `Free`, `Available`, `Used`, `Cached`, `SwapTotal`, `SwapFree`                               |
+| `NetworkSnapshot`   | `DownloadSpeed`, `UploadSpeed`, `Networks`                                                            |
+| `ProcessSnapshot`   | `TotalProcesses`, `Processes`                                                                         |
+| `SystemSnapshot`    | `KernelVersion`, `Hostname`, `UptimeSeconds`, `RunningTasks`, `TotalTasks`                            |
 
 ### Controller Records
 
