@@ -225,7 +225,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("Error", cpu.GetSnapshot().Name);
+        Assert.Equal("", cpu.GetSnapshot().Name);
         Assert.Equal(0, cpu.GetSnapshot().Speed);
         Assert.Equal(0, cpu.GetSnapshot().Usage);
         Assert.Equal(0, cpu.GetSnapshot().Temperature);
@@ -243,7 +243,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("Error", cpu.GetSnapshot().Name);
+        Assert.Equal("", cpu.GetSnapshot().Name);
         Assert.Equal(0, cpu.GetSnapshot().Speed);
         Assert.Equal(0, cpu.GetSnapshot().Usage);
     }

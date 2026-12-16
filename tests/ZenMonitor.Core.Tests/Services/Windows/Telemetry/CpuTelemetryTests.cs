@@ -138,14 +138,14 @@ public class CpuTelemetryTests
     }
 
     [Fact]
-    public void Error_ReturnsErrorSnapshotOnFailure()
+    public void Error_ReturnsEmptySnapshotOnFailure()
     {
         _mockUtils.Setup(w => w.Cpu.GetProcessorName()).Throws<InvalidOperationException>();
 
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal("Error", cpu.GetSnapshot().Name);
+        Assert.Equal("", cpu.GetSnapshot().Name);
         Assert.Equal(0, cpu.GetSnapshot().Usage);
         Assert.Equal(0, cpu.GetSnapshot().Temperature);
         Assert.Equal(0, cpu.GetSnapshot().PowerDraw);

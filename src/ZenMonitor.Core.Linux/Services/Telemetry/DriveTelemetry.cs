@@ -28,11 +28,19 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
     /// <inheritdoc />
     protected override DriveSnapshot FetchSnapshot()
     {
-        logger.LogTrace("Fetching all Drive info...");
+        try
+        {
+            logger.LogTrace("Fetching all Drive info...");
 
-        var mountInfos = ReadMountInfos();
+            var mountInfos = ReadMountInfos();
 
-        return new DriveSnapshot(mountInfos);
+            return new DriveSnapshot(mountInfos);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to fetch Drive info");
+            return DriveSnapshot.Empty;
+        }
     }
 
     private DriveMount[] ReadMountInfos()
@@ -40,60 +48,52 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
         var ioUsages = ReadIoUsages();
         var dfOutput = RunDf();
 
-        try
+        if (string.IsNullOrEmpty(dfOutput))
         {
-            if (string.IsNullOrEmpty(dfOutput))
-            {
-                throw new InvalidOperationException(
-                    "dfOutput is empty or null. Failed getting valid values to format DriveMount[]");
-            }
-
-            var lines = dfOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1);
-            var mountInfos = new List<DriveMount>();
-            var index = 0;
-
-            HashSet<string> pseudoFileSystems = [
-                "tmpfs", "proc", "sysfs", "devtmpfs", "devpts",
-                "fusectl", "securityfs", "cgroup", "cgroup2", "pstore",
-                "debugfs", "hugetlbfs", "mqueue", "configfs", "bpf", "tracefs"
-            ];
-
-            foreach (var line in lines)
-            {
-                var parts = line.Split([' '], StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length < 7) continue;
-
-                var deviceName = parts[0];
-                var fileSystems = parts[1];
-                if (pseudoFileSystems.Contains(fileSystems)) continue;
-
-                var totalBytes = long.Parse(parts[2]);
-                var usedBytes = long.Parse(parts[3]);
-                var availableBytes = long.Parse(parts[4]);
-                var mountPoint = parts[6];
-
-                var shortName = deviceName.StartsWith("/dev/") ? deviceName[5..] : deviceName;
-                var ioUsage = ioUsages.GetValueOrDefault(shortName, 0.0);
-
-                mountInfos.Add(new DriveMount(
-                    index++,
-                    mountPoint,
-                    deviceName,
-                    fileSystems,
-                    totalBytes,
-                    availableBytes,
-                    usedBytes,
-                    ioUsage
-                ));
-            }
-
-            return [.. mountInfos];
+            throw new InvalidOperationException(
+                "dfOutput is empty or null. Failed getting valid values to format DriveMount[]");
         }
-        catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+
+        var lines = dfOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1);
+        var mountInfos = new List<DriveMount>();
+        var index = 0;
+
+        HashSet<string> pseudoFileSystems = [
+            "tmpfs", "proc", "sysfs", "devtmpfs", "devpts",
+            "fusectl", "securityfs", "cgroup", "cgroup2", "pstore",
+            "debugfs", "hugetlbfs", "mqueue", "configfs", "bpf", "tracefs"
+        ];
+
+        foreach (var line in lines)
         {
-            logger.LogError(ex, "Failed to get values for DriveMount[]. Returning empty array...");
-            return [];
+            var parts = line.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 7) continue;
+
+            var deviceName = parts[0];
+            var fileSystems = parts[1];
+            if (pseudoFileSystems.Contains(fileSystems)) continue;
+
+            var totalBytes = long.Parse(parts[2]);
+            var usedBytes = long.Parse(parts[3]);
+            var availableBytes = long.Parse(parts[4]);
+            var mountPoint = parts[6];
+
+            var shortName = deviceName.StartsWith("/dev/") ? deviceName[5..] : deviceName;
+            var ioUsage = ioUsages.GetValueOrDefault(shortName, 0.0);
+
+            mountInfos.Add(new DriveMount(
+                index++,
+                mountPoint,
+                deviceName,
+                fileSystems,
+                totalBytes,
+                availableBytes,
+                usedBytes,
+                ioUsage
+            ));
         }
+
+        return [.. mountInfos];
     }
 
     private Dictionary<string, double> ReadIoUsages()
@@ -138,16 +138,9 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
     private string RunDf()
     {
         var result = utils.RunProcess("df", "-T", "-B1");
-        try
-        {
-            return result.ExitCode != 0
-                ? throw new InvalidOperationException($"df error: {result.StandardError}")
-                : result.StandardOutput;
-        }
-        catch (InvalidOperationException ex)
-        {
-            logger.LogError(ex, "df failed: {Error}", result.StandardError);
-            return "";
-        }
+
+        return result.ExitCode != 0
+            ? throw new InvalidOperationException($"df error: {result.StandardError}")
+            : result.StandardOutput;
     }
 }
