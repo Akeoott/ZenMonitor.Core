@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Immutable;
+
 namespace ZenMonitor.Core.Models.Telemetry;
 
 /// <summary>Represents the current execution state of a process.</summary>
@@ -47,7 +49,7 @@ public enum ProcessPriority : byte
 /// <param name="Threads">The number of threads in the process.</param>
 /// <param name="MemoryUsage">The memory usage of the process in megabytes (MB).</param>
 /// <param name="CpuUsage">The current CPU usage percentage of the process.</param>
-public record ProcessEntry(
+public sealed record ProcessEntry(
     int Id,
     string Program,
     string Command,
@@ -62,9 +64,9 @@ public record ProcessEntry(
 /// <summary>A snapshot of all processes and metadata obtained during a single monitoring tick.</summary>
 /// <param name="TotalProcesses">The total number of processes in the snapshot.</param>
 /// <param name="Processes">The array of individual process details.</param>
-public record ProcessSnapshot(
+public sealed record ProcessSnapshot(
     int TotalProcesses,
-    ProcessEntry[] Processes
+    ImmutableArray<ProcessEntry> Processes
 )
 {
     /// <summary>Gets an empty process snapshot with no processes.</summary>

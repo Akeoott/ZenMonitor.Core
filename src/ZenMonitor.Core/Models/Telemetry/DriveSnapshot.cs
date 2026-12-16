@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Immutable;
+
 namespace ZenMonitor.Core.Models.Telemetry;
 
 /// <summary>
@@ -14,7 +16,7 @@ namespace ZenMonitor.Core.Models.Telemetry;
 /// <param name="AvailableBytes">Available free space in bytes.</param>
 /// <param name="UsedBytes">Used space in bytes.</param>
 /// <param name="IoUsage">Disk I/O usage percentage.</param>
-public record DriveMount(
+public sealed record DriveMount(
     int Index,
     string MountPoint,
     string DeviceName,
@@ -29,8 +31,8 @@ public record DriveMount(
 /// A snapshot of all mounted filesystem metrics collected at a single point in time.
 /// </summary>
 /// <param name="Mounts">Array of mounted drive information entries.</param>
-public record DriveSnapshot(
-    DriveMount[] Mounts
+public sealed record DriveSnapshot(
+    ImmutableArray<DriveMount> Mounts
 )
 {
     /// <summary>Gets an empty drive snapshot with no mounts.</summary>

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
@@ -23,8 +24,8 @@ namespace ZenMonitor.Core.Linux.Services.Telemetry;
 public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem fileSystem, ILinuxSystem utils)
     : TelemetrySource<ProcessSnapshot>(ProcessSnapshot.Empty), IProcessTelemetry
 {
-    private readonly Dictionary<int, CpuCacheEntry> _cpuCache = new();
-    private Dictionary<int, string> _userMap = new();
+    private readonly Dictionary<int, CpuCacheEntry> _cpuCache = [];
+    private Dictionary<int, string> _userMap = [];
     private DateTime _lastUserMapUpdate = DateTime.MinValue;
 
     /// <inheritdoc />
@@ -86,7 +87,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
                 ));
             }
 
-            return new ProcessSnapshot(newProcessList.Count, newProcessList.ToArray());
+            return new ProcessSnapshot(newProcessList.Count, [.. newProcessList]);
         }
         catch (Exception ex)
         {
@@ -96,8 +97,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
         finally
         {
             // Clean up dead processes from the CPU cache
-            var deadPids = _cpuCache.Keys.Where(p => !activePids.Contains(p)).ToList();
-            foreach (var deadPid in deadPids)
+            foreach (var deadPid in _cpuCache.Keys.Where(p => !activePids.Contains(p)).ToList())
             {
                 _ = _cpuCache.Remove(deadPid);
             }
@@ -115,8 +115,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
 
         try
         {
-            var lines = fileSystem.File.ReadAllLines(path);
-            foreach (var line in lines)
+            foreach (var line in fileSystem.File.ReadAllLines(path))
             {
                 if (line.StartsWith("Name:", StringComparison.Ordinal))
                 {
@@ -177,7 +176,10 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
             // Field 15 (stime) is at index 12.
             if (fields.Length <= 12 ||
                 !double.TryParse(fields[11], out var utime) ||
-                !double.TryParse(fields[12], out var stime)) return 0;
+                !double.TryParse(fields[12], out var stime))
+            {
+                return 0;
+            }
 
             var totalCpuTime = utime + stime;
 
@@ -227,9 +229,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
         try
         {
             var newMap = new Dictionary<int, string>();
-            var lines = fileSystem.File.ReadAllLines(passwdPath);
-
-            foreach (var line in lines)
+            foreach (var line in fileSystem.File.ReadAllLines(passwdPath))
             {
                 var parts = line.Split(':');
                 if (parts.Length >= 3 && int.TryParse(parts[2], out var uid))

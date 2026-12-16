@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
@@ -71,7 +72,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
     }
 
     #region CpuInfo
-    private (string cpuName, CpuCoreSpeed[] coreSpeeds) ReadCpuInfo()
+    private (string cpuName, ImmutableArray<CpuCoreSpeed> coreSpeeds) ReadCpuInfo()
     {
         var cpuName = "Unknown CPU";
         var speeds = new List<CpuCoreSpeed>();
@@ -105,17 +106,17 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
             }
         }
 
-        return (cpuName, speeds.ToArray());
+        return (cpuName, speeds.ToImmutableArray());
     }
     #endregion
 
     #region CpuUsages
-    private (int totalUsage, CpuCoreUsage[] coreUsages) ReadCpuUsages()
+    private (int totalUsage, ImmutableArray<CpuCoreUsage> coreUsages) ReadCpuUsages()
     {
         ReadCurrentTicks();
 
         var totalUsage = 0;
-        CpuCoreUsage[] coreUsages;
+        ImmutableArray<CpuCoreUsage> coreUsages;
 
         if (_previousTotalTicks.Length == 0)
         {
@@ -129,25 +130,30 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
                 Array.Copy(_currentCoreTicks[i], _previousCoreTicks[i], _currentCoreTicks[i].Length);
             }
 
-            coreUsages = [.. _currentCoreTicks.Select((_, i) => new CpuCoreUsage(i, 0))];
+            coreUsages = [
+                .. _currentCoreTicks
+                    .Select((_, i) => new CpuCoreUsage(i, 0))
+            ];
         }
         else
         {
             totalUsage = (int)Math.Round(ComputeUsage(_currentTotalTicks, _previousTotalTicks));
 
-            coreUsages = new CpuCoreUsage[_currentCoreTicks.Length];
-            for (var i = 0; i < coreUsages.Length; i++)
+            var coreUsageArray = new CpuCoreUsage[_currentCoreTicks.Length];
+            for (var i = 0; i < coreUsageArray.Length; i++)
             {
                 if (i < _previousCoreTicks.Length)
                 {
                     var u = ComputeUsage(_currentCoreTicks[i], _previousCoreTicks[i]);
-                    coreUsages[i] = new CpuCoreUsage(i, (int)Math.Round(u));
+                    coreUsageArray[i] = new CpuCoreUsage(i, (int)Math.Round(u));
                 }
                 else
                 {
-                    coreUsages[i] = new CpuCoreUsage(i, 0);
+                    coreUsageArray[i] = new CpuCoreUsage(i, 0);
                 }
             }
+
+            coreUsages = ImmutableArray.Create(coreUsageArray);
 
             _previousTotalTicks = _currentTotalTicks;
             _previousCoreTicks = _currentCoreTicks;
@@ -207,7 +213,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
     #endregion
 
     #region CpuTemps
-    private (int overallTemp, CpuCoreTemperature[] coreTemps) ReadCpuTemps(int coreCount)
+    private (int overallTemp, ImmutableArray<CpuCoreTemperature> coreTemps) ReadCpuTemps(int coreCount)
     {
         var overall = 0;
         var rawSensorTemps = new List<CpuCoreTemperature>();
@@ -242,7 +248,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
             }
         }
 
-        CpuCoreTemperature[] uniformTemps;
+        ImmutableArray<CpuCoreTemperature> uniformTemps;
 
         if (rawSensorTemps.Count == coreCount && rawSensorTemps.All(t => t.Index >= 0))
         {
@@ -251,9 +257,12 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
         else
         {
             var avgTemp = rawSensorTemps.Count > 0 ? rawSensorTemps.Average(t => t.Temperature) : overall;
-            uniformTemps = [.. Enumerable.Range(0, coreCount).Select(i =>
-                    new CpuCoreTemperature(i, (int)Math.Round(avgTemp))
-                )];
+            var roundedAvgTemp = (int)Math.Round(avgTemp);
+
+            uniformTemps = [
+                .. Enumerable.Range(0, coreCount)
+                    .Select(i => new CpuCoreTemperature(i, roundedAvgTemp))
+            ];
         }
 
         return (overall, uniformTemps);

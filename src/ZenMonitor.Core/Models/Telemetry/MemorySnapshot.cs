@@ -14,7 +14,7 @@ namespace ZenMonitor.Core.Models.Telemetry;
 /// <param name="Cached">Cached memory in GiB.</param>
 /// <param name="SwapTotal">Total swap space in GiB.</param>
 /// <param name="SwapFree">Free swap space in GiB.</param>
-public record MemorySnapshot(
+public sealed record MemorySnapshot(
     double Total,
     double Free,
     double Available,

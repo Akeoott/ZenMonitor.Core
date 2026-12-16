@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
@@ -43,7 +44,7 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
         }
     }
 
-    private DriveMount[] ReadMountInfos()
+    private ImmutableArray<DriveMount> ReadMountInfos()
     {
         var ioUsages = ReadIoUsages();
         var dfOutput = RunDf();
@@ -101,9 +102,7 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
         var ioUsages = new Dictionary<string, double>();
         try
         {
-            var lines = fileSystem.File.ReadAllLines("/proc/diskstats");
-
-            foreach (var line in lines)
+            foreach (var line in fileSystem.File.ReadAllLines("/proc/diskstats"))
             {
                 var parts = line.Split([' '], StringSplitOptions.RemoveEmptyEntries);
                 if (parts.Length < 14) continue;
@@ -115,8 +114,7 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
                 {
                     var deltaTime = (utils.UtcNow - prev.time).TotalMilliseconds;
                     double deltaIo = ioTime - prev.ioTime;
-                    var usage = deltaTime > 0 ? deltaIo / deltaTime * 100 : 0;
-                    ioUsages[name] = usage;
+                    ioUsages[name] = (double)(deltaTime > 0 ? deltaIo / deltaTime * 100 : 0);
                 }
                 else
                 {

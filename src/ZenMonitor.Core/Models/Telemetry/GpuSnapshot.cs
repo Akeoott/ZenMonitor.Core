@@ -14,7 +14,7 @@ namespace ZenMonitor.Core.Models.Telemetry;
 /// <param name="Temperature">GPU temperature in degrees Celsius.</param>
 /// <param name="PowerState">GPU power state (e.g. P0, P2, P8).</param>
 /// <param name="PowerDraw">Current GPU power draw in watts.</param>
-public record GpuSnapshot(
+public sealed record GpuSnapshot(
     string Name,
     int Usage,
     int UsageMemory,

@@ -11,7 +11,7 @@ namespace ZenMonitor.Core.Models.Telemetry;
 /// <param name="UptimeSeconds">System uptime in seconds.</param>
 /// <param name="RunningTasks">Number of currently running tasks/processes.</param>
 /// <param name="TotalTasks">Total number of tasks/processes on the system.</param>
-public record SystemSnapshot(
+public sealed record SystemSnapshot(
     string KernelVersion,
     string Hostname,
     double UptimeSeconds,
