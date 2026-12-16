@@ -66,7 +66,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to fetch CPU info");
-            return new CpuSnapshot("Error", 0, 0, 0, 0, [], [], []);
+            return CpuSnapshot.Empty;
         }
     }
 

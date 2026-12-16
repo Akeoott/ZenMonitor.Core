@@ -45,7 +45,7 @@ public class SystemTelemetry(ILogger<SystemTelemetry> logger, IFileSystem fileSy
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to fetch System info");
-            return new SystemSnapshot("Error", "Error", 0, 0, 0);
+            return SystemSnapshot.Empty;
         }
     }
 }

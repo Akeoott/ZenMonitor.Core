@@ -52,17 +52,7 @@ public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem file
     private NetworkAdapter[] ReadNetworkInterfaces()
     {
         var networks = new List<NetworkAdapter>();
-        string[] lines;
-
-        try
-        {
-            lines = [.. fileSystem.File.ReadLines("/proc/net/dev")];
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to read /proc/net/dev");
-            return [];
-        }
+        string[] lines = [.. fileSystem.File.ReadLines("/proc/net/dev")];
 
         // Skip the two header lines
         for (var i = 2; i < lines.Length; i++)

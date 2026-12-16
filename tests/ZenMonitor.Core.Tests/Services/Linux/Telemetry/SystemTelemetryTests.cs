@@ -50,8 +50,8 @@ public class SystemTelemetryTests
         var system = CreateSystem();
         system.Update();
 
-        Assert.Equal("Error", system.GetSnapshot().KernelVersion);
-        Assert.Equal("Error", system.GetSnapshot().Hostname);
+        Assert.Equal("", system.GetSnapshot().KernelVersion);
+        Assert.Equal("", system.GetSnapshot().Hostname);
         Assert.Equal(0, system.GetSnapshot().UptimeSeconds);
         Assert.Equal(0, system.GetSnapshot().RunningTasks);
         Assert.Equal(0, system.GetSnapshot().TotalTasks);
@@ -67,8 +67,8 @@ public class SystemTelemetryTests
         var system = CreateSystem();
         system.Update();
 
-        Assert.Equal("Error", system.GetSnapshot().KernelVersion);
-        Assert.Equal("Error", system.GetSnapshot().Hostname);
+        Assert.Equal("", system.GetSnapshot().KernelVersion);
+        Assert.Equal("", system.GetSnapshot().Hostname);
         Assert.Equal(0, system.GetSnapshot().UptimeSeconds);
         Assert.Equal(0, system.GetSnapshot().RunningTasks);
         Assert.Equal(0, system.GetSnapshot().TotalTasks);
@@ -84,8 +84,8 @@ public class SystemTelemetryTests
         var system = CreateSystem();
         system.Update();
 
-        Assert.Equal("Error", system.GetSnapshot().KernelVersion);
-        Assert.Equal("Error", system.GetSnapshot().Hostname);
+        Assert.Equal("", system.GetSnapshot().KernelVersion);
+        Assert.Equal("", system.GetSnapshot().Hostname);
         Assert.Equal(0, system.GetSnapshot().UptimeSeconds);
         Assert.Equal(0, system.GetSnapshot().RunningTasks);
         Assert.Equal(0, system.GetSnapshot().TotalTasks);
