@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Immutable;
+
 namespace ZenMonitor.Core.Models.Telemetry;
 
 /// <summary>
@@ -13,7 +15,7 @@ namespace ZenMonitor.Core.Models.Telemetry;
 /// <param name="TotalBytesDownloaded">Cumulative bytes received since boot.</param>
 /// <param name="TotalBytesUploaded">Cumulative bytes transmitted since boot.</param>
 /// <param name="IsUp"><c>true</c> if the detected network is administratively up.</param>
-public record NetworkAdapter(
+public sealed record NetworkAdapter(
     string Name,
     long DownloadSpeed,
     long UploadSpeed,
@@ -28,10 +30,10 @@ public record NetworkAdapter(
 /// <param name="DownloadSpeed">Aggregate download speed across all connected networks.</param>
 /// <param name="UploadSpeed">Aggregate upload speed across all connected networks.</param>
 /// <param name="Networks">Per-interface network metrics.</param>
-public record NetworkSnapshot(
+public sealed record NetworkSnapshot(
     long DownloadSpeed,
     long UploadSpeed,
-    NetworkAdapter[] Networks
+    ImmutableArray<NetworkAdapter> Networks
 )
 {
     /// <summary>Gets an empty network snapshot with zeroed metrics and no interfaces.</summary>

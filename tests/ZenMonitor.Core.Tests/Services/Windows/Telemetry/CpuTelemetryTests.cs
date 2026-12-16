@@ -91,7 +91,7 @@ public class CpuTelemetryTests
         var cpu = CreateCpu();
         cpu.Update();
 
-        Assert.Equal([new CpuCoreUsage(0, 0), new CpuCoreUsage(1, 0)], cpu.GetSnapshot().CoreUsages);
+        Assert.Equal(new[] { new CpuCoreUsage(0, 0), new CpuCoreUsage(1, 0) }, cpu.GetSnapshot().CoreUsages);
 
         // Second snapshot: per-core ticks (idle: 110, kernel: 210, user: 310) each
         // diffTotal = (210+310)-(200+300) = 20, diffIdle = 110-100 = 10
@@ -103,7 +103,7 @@ public class CpuTelemetryTests
         ]);
         cpu.Update();
 
-        Assert.Equal([new CpuCoreUsage(0, 50), new CpuCoreUsage(1, 50)], cpu.GetSnapshot().CoreUsages);
+        Assert.Equal(new[] { new CpuCoreUsage(0, 50), new CpuCoreUsage(1, 50) }, cpu.GetSnapshot().CoreUsages);
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class CpuTelemetryTests
         cpu.Update();
 
         Assert.Equal(65, cpu.GetSnapshot().Temperature);
-        Assert.Equal([new CpuCoreTemperature(0, 65), new CpuCoreTemperature(1, 65)], cpu.GetSnapshot().CoreTemperatures);
+        Assert.Equal(new[] { new CpuCoreTemperature(0, 65), new CpuCoreTemperature(1, 65) }, cpu.GetSnapshot().CoreTemperatures);
         Assert.Equal(46.03, cpu.GetSnapshot().PowerDraw);
     }
 
@@ -134,7 +134,7 @@ public class CpuTelemetryTests
         cpu.Update();
 
         Assert.Equal(0, cpu.GetSnapshot().Temperature);
-        Assert.Equal([new CpuCoreTemperature(0, 0), new CpuCoreTemperature(1, 0)], cpu.GetSnapshot().CoreTemperatures);
+        Assert.Equal(new[] { new CpuCoreTemperature(0, 0), new CpuCoreTemperature(1, 0) }, cpu.GetSnapshot().CoreTemperatures);
     }
 
     [Fact]
@@ -149,9 +149,9 @@ public class CpuTelemetryTests
         Assert.Equal(0, cpu.GetSnapshot().Usage);
         Assert.Equal(0, cpu.GetSnapshot().Temperature);
         Assert.Equal(0, cpu.GetSnapshot().PowerDraw);
-        Assert.Equal([], cpu.GetSnapshot().CoreSpeeds);
-        Assert.Equal([], cpu.GetSnapshot().CoreUsages);
-        Assert.Equal([], cpu.GetSnapshot().CoreTemperatures);
+        Assert.Empty(cpu.GetSnapshot().CoreSpeeds);
+        Assert.Empty(cpu.GetSnapshot().CoreUsages);
+        Assert.Empty(cpu.GetSnapshot().CoreTemperatures);
     }
 
     [Fact]

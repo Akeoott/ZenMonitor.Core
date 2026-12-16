@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Immutable;
 using System.Linq;
 
 using Microsoft.Extensions.Logging;
@@ -61,7 +62,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IWindowsSystem utils)
     }
 
     #region CpuInfo
-    private (string cpuName, CpuCoreSpeed[] coreSpeeds) ReadCpuInfo()
+    private (string cpuName, ImmutableArray<CpuCoreSpeed> coreSpeeds) ReadCpuInfo()
     {
         var cpuName = utils.Cpu.GetProcessorName();
         var coreCount = utils.Cpu.GetProcessorCount();
@@ -71,18 +72,18 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IWindowsSystem utils)
         for (var i = 0; i < coreCount; i++)
             speeds[i] = new CpuCoreSpeed(i, baseMhz);
 
-        return (cpuName, speeds);
+        return (cpuName, ImmutableArray.Create(speeds));
     }
     #endregion
 
     #region CpuUsages
-    private (int totalUsage, CpuCoreUsage[] coreUsages) ReadCpuUsages()
+    private (int totalUsage, ImmutableArray<CpuCoreUsage> coreUsages) ReadCpuUsages()
     {
         var currentTotal = utils.Cpu.GetSystemTimes();
         var currentCore = utils.Cpu.GetPerCoreTimes();
 
         var totalUsage = 0;
-        CpuCoreUsage[] coreUsages;
+        ImmutableArray<CpuCoreUsage> coreUsages;
 
         if (_firstRead)
         {
@@ -97,15 +98,17 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IWindowsSystem utils)
             totalUsage = (int)Math.Round(ComputeUsage(currentTotal, _previousTotalTicks));
 
             var minLen = Math.Min(currentCore.Length, _previousCoreTicks.Length);
-            coreUsages = new CpuCoreUsage[currentCore.Length];
+            var coreUsageArray = new CpuCoreUsage[currentCore.Length];
 
             for (var i = 0; i < currentCore.Length; i++)
             {
                 var usage = i < minLen
                     ? ComputeUsage(currentCore[i], _previousCoreTicks[i])
                     : 0;
-                coreUsages[i] = new CpuCoreUsage(i, (int)Math.Round(usage));
+                coreUsageArray[i] = new CpuCoreUsage(i, (int)Math.Round(usage));
             }
+
+            coreUsages = ImmutableArray.Create(coreUsageArray);
 
             _previousTotalTicks = currentTotal;
             _previousCoreTicks = currentCore;
@@ -133,7 +136,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IWindowsSystem utils)
     #endregion
 
     #region CpuTemps
-    private (int overallTemp, CpuCoreTemperature[] coreTemps) ReadCpuTemps(int coreCount)
+    private (int overallTemp, ImmutableArray<CpuCoreTemperature> coreTemps) ReadCpuTemps(int coreCount)
     {
         var overall = utils.Cpu.GetTemperature(); // Windows only provides overall temp.
 
@@ -141,7 +144,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IWindowsSystem utils)
         for (var i = 0; i < coreCount; i++)
             coreTemps[i] = new CpuCoreTemperature(i, overall);
 
-        return (overall, coreTemps);
+        return (overall, ImmutableArray.Create(coreTemps));
     }
     #endregion
 

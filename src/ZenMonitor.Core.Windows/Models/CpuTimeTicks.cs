@@ -12,4 +12,4 @@ namespace ZenMonitor.Core.Windows.Models;
 /// <param name="KernelTime">Total kernel time in system ticks (includes idle time).</param>
 /// <param name="UserTime">Total user time in system ticks.</param>
 [SupportedOSPlatform("windows")]
-public record CpuTimeTicks(long IdleTime, long KernelTime, long UserTime);
+public sealed record CpuTimeTicks(long IdleTime, long KernelTime, long UserTime);

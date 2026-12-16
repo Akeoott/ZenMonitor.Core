@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO.Abstractions;
 
 using Microsoft.Extensions.Logging;
@@ -49,7 +50,7 @@ public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem file
         }
     }
 
-    private NetworkAdapter[] ReadNetworkInterfaces()
+    private ImmutableArray<NetworkAdapter> ReadNetworkInterfaces()
     {
         var networks = new List<NetworkAdapter>();
         string[] lines = [.. fileSystem.File.ReadLines("/proc/net/dev")];

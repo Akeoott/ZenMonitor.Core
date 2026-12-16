@@ -110,7 +110,7 @@ public class CpuTelemetryTests
         cpu.Update();
 
         Assert.Equal(45, cpu.GetSnapshot().Temperature);
-        Assert.Equal([new CpuCoreTemperature(0, 42), new CpuCoreTemperature(1, 43)], cpu.GetSnapshot().CoreTemperatures);
+        Assert.Equal(new[] { new CpuCoreTemperature(0, 42), new CpuCoreTemperature(1, 43) }, cpu.GetSnapshot().CoreTemperatures);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public class CpuTelemetryTests
         cpu.Update();
 
         Assert.Equal(51, cpu.GetSnapshot().Temperature);
-        Assert.Equal([new CpuCoreTemperature(0, 49), new CpuCoreTemperature(1, 49)], cpu.GetSnapshot().CoreTemperatures);
+        Assert.Equal(new[] { new CpuCoreTemperature(0, 49), new CpuCoreTemperature(1, 49) }, cpu.GetSnapshot().CoreTemperatures);
     }
 
     [Fact]
@@ -230,9 +230,9 @@ public class CpuTelemetryTests
         Assert.Equal(0, cpu.GetSnapshot().Usage);
         Assert.Equal(0, cpu.GetSnapshot().Temperature);
         Assert.Equal(0.0, cpu.GetSnapshot().PowerDraw);
-        Assert.Equal([], cpu.GetSnapshot().CoreSpeeds);
-        Assert.Equal([], cpu.GetSnapshot().CoreUsages);
-        Assert.Equal([], cpu.GetSnapshot().CoreTemperatures);
+        Assert.Empty(cpu.GetSnapshot().CoreSpeeds);
+        Assert.Empty(cpu.GetSnapshot().CoreUsages);
+        Assert.Empty(cpu.GetSnapshot().CoreTemperatures);
     }
 
     [Fact]

@@ -9,4 +9,4 @@ namespace ZenMonitor.Core.Models.Controller;
 /// <param name="ExitCode">Process exit code.</param>
 /// <param name="StandardOutput">Captured standard output.</param>
 /// <param name="StandardError">Captured standard error.</param>
-public record ProcessResult(int ExitCode, string StandardOutput, string StandardError);
+public sealed record ProcessResult(int ExitCode, string StandardOutput, string StandardError);

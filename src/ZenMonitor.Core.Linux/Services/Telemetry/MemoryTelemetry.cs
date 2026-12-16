@@ -61,8 +61,10 @@ public class MemoryTelemetry(ILogger<MemoryTelemetry> logger, IFileSystem fileSy
 
             var missing = required.Where(k => !values.ContainsKey(k)).ToList();
             if (missing.Count > 0)
+            {
                 throw new KeyNotFoundException(
                     $"Could not find the following keys in /proc/meminfo: {string.Join(", ", missing)}");
+            }
 
             return new MemorySnapshot(
                 Total: values["MemTotal"],
