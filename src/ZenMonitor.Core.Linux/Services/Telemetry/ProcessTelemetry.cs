@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
@@ -59,7 +58,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
                 if (!fileSystem.File.Exists(statusPath))
                     continue;
 
-                _ = activePids.Add(pid);
+                activePids.Add(pid);
 
                 ParseStatusFile(statusPath, out var programName, out var state, out var threads, out var uid,
                     out var memUsageKb);
@@ -99,7 +98,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
             // Clean up dead processes from the CPU cache
             foreach (var deadPid in _cpuCache.Keys.Where(p => !activePids.Contains(p)).ToList())
             {
-                _ = _cpuCache.Remove(deadPid);
+                _cpuCache.Remove(deadPid);
             }
         }
     }
@@ -149,7 +148,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Something unexpected happened.");
+            logger.LogWarning(ex, "Failed to parse process status file {Path}", path);
             // Fail "silently" and return defaults if a single file read locks up
         }
     }
@@ -201,7 +200,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Something unexpected happened.");
+            logger.LogWarning(ex, "Failed to compute CPU usage for process {Pid}", pid);
             return 0;
         }
     }
@@ -212,11 +211,11 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
         try
         {
             var text = fileSystem.File.ReadAllText(path);
-            return string.IsNullOrEmpty(text) ? string.Empty : text.Replace('\0', ' ').Trim();
+            return text.Replace('\0', ' ').Trim();
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Something unexpected happened.");
+            logger.LogWarning(ex, "Failed to read command line from {Path}", path);
             return string.Empty;
         }
     }
@@ -289,7 +288,7 @@ public class ProcessTelemetry(ILogger<ProcessTelemetry> logger, IFileSystem file
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Something unexpected happened.");
+            logger.LogWarning(ex, "Failed to compute priority from {Path}", statPath);
             return ProcessPriority.Normal;
         }
     }

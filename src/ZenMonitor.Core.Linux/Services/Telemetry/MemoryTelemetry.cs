@@ -30,6 +30,7 @@ public class MemoryTelemetry(ILogger<MemoryTelemetry> logger, IFileSystem fileSy
 
             var values = new Dictionary<string, double>(StringComparer.Ordinal);
             const double kbToGib = 1.0 / 1_048_576;
+            string[] required = ["MemTotal", "MemFree", "MemAvailable", "Cached", "SwapTotal", "SwapFree"];
 
             foreach (var line in fileSystem.File.ReadLines("/proc/meminfo"))
             {
@@ -37,11 +38,7 @@ public class MemoryTelemetry(ILogger<MemoryTelemetry> logger, IFileSystem fileSy
                 if (colon < 0) continue;
 
                 var key = line[..colon].Trim();
-                if (key != "MemTotal" && key != "MemFree" && key != "MemAvailable" &&
-                    key != "Cached" && key != "SwapTotal" && key != "SwapFree")
-                {
-                    continue;
-                }
+                if (!required.Contains(key)) continue;
 
                 var valuePart = line[(colon + 1)..].Trim();
                 var space = valuePart.IndexOf(' ');
@@ -56,8 +53,6 @@ public class MemoryTelemetry(ILogger<MemoryTelemetry> logger, IFileSystem fileSy
                     throw new FormatException($"Could not parse '{key}' value '{numberStr}'");
                 }
             }
-
-            string[] required = ["MemTotal", "MemFree", "MemAvailable", "Cached", "SwapTotal", "SwapFree"];
 
             var missing = required.Where(k => !values.ContainsKey(k)).ToList();
             if (missing.Count > 0)

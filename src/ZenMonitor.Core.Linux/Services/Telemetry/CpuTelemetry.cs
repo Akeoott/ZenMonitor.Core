@@ -153,7 +153,7 @@ public class CpuTelemetry(ILogger<CpuTelemetry> logger, IFileSystem fileSystem, 
                 }
             }
 
-            coreUsages = ImmutableArray.Create(coreUsageArray);
+            coreUsages = [.. coreUsageArray];
 
             _previousTotalTicks = _currentTotalTicks;
             _previousCoreTicks = _currentCoreTicks;

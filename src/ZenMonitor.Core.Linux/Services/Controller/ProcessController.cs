@@ -8,9 +8,9 @@ using ZenMonitor.Core.Models.Telemetry;
 
 namespace ZenMonitor.Core.Linux.Services.Controller;
 
-/// <summary>>
+/// <summary>
 /// Linux implementation of <see cref="IProcessController"/>
-/// that allows the user to run, terminate and kill processes
+/// that allows the user to run, terminate and kill processes.
 /// </summary>
 [SupportedOSPlatform("linux")]
 public class ProcessController(ILinuxSystem utils) : IProcessController
