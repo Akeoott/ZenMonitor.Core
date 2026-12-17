@@ -1,4 +1,8 @@
-comment: false
+comment:
+  require_changes: true
+  hide_comment_details: true
+  layout: "reach,flags,files,diff"
+  behavior: default
 coverage:
   status:
     patch:
