@@ -51,8 +51,7 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
 
         if (string.IsNullOrEmpty(dfOutput))
         {
-            throw new InvalidOperationException(
-                "dfOutput is empty or null. Failed getting valid values to format DriveMount[]");
+            throw new InvalidOperationException("df produced no output");
         }
 
         var lines = dfOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1);
@@ -67,7 +66,7 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
 
         foreach (var line in lines)
         {
-            var parts = line.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length < 7) continue;
 
             var deviceName = parts[0];
@@ -102,9 +101,10 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
         var ioUsages = new Dictionary<string, double>();
         try
         {
+            var now = utils.UtcNow;
             foreach (var line in fileSystem.File.ReadAllLines("/proc/diskstats"))
             {
-                var parts = line.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+                var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 if (parts.Length < 14) continue;
 
                 var name = parts[2];
@@ -112,16 +112,16 @@ public class DriveTelemetry(ILogger<DriveTelemetry> logger, IFileSystem fileSyst
 
                 if (_previousDiskStats.TryGetValue(name, out var prev))
                 {
-                    var deltaTime = (utils.UtcNow - prev.time).TotalMilliseconds;
-                    double deltaIo = ioTime - prev.ioTime;
-                    ioUsages[name] = (double)(deltaTime > 0 ? deltaIo / deltaTime * 100 : 0);
+                    var deltaTime = (now - prev.time).TotalMilliseconds;
+                    var deltaIo = ioTime - prev.ioTime;
+                    ioUsages[name] = deltaTime > 0 ? deltaIo / deltaTime * 100 : 0;
                 }
                 else
                 {
                     ioUsages[name] = 0;
                 }
 
-                _previousDiskStats[name] = (ioTime, utils.UtcNow);
+                _previousDiskStats[name] = (ioTime, now);
             }
         }
         catch (FileNotFoundException ex)

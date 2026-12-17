@@ -25,7 +25,7 @@ public enum ProcessState : byte
 /// <summary>Defines the scheduling priority of a process, from lowest to highest.</summary>
 public enum ProcessPriority : byte
 {
-    /// <summary>Lowest priority; runs only when the system is idle.</summary>
+    /// <summary>Lowest priority. Runs only when the system is idle.</summary>
     Idle,
     /// <summary>Priority below normal (e.g., positive nice value on Unix systems).</summary>
     BelowNormal,
@@ -35,7 +35,7 @@ public enum ProcessPriority : byte
     AboveNormal,
     /// <summary>High priority, reserved for time-critical tasks.</summary>
     High,
-    /// <summary>Highest priority; real-time scheduling. May require root priviliges.</summary>
+    /// <summary>Highest priority. Real-time scheduling. May require root privileges.</summary>
     RealTime
 }
 

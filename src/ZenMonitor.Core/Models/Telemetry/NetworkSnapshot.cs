@@ -7,7 +7,7 @@ namespace ZenMonitor.Core.Models.Telemetry;
 
 /// <summary>
 /// Represents a connected network with its current transfer rates
-/// and cumulative byte counters along other details.
+/// and cumulative byte counters along with other details.
 /// </summary>
 /// <param name="Name">The detected network name (e.g. eth0, wlan0).</param>
 /// <param name="DownloadSpeed">Current download speed in bytes per second.</param>

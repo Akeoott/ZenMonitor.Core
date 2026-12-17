@@ -21,17 +21,12 @@ internal static class VendorDetection
         try
         {
             if (OperatingSystem.IsLinux())
-            {
                 return (DetectCpuLinux(), DetectGpuLinux());
-            }
-            else if (OperatingSystem.IsWindows())
-            {
+
+            if (OperatingSystem.IsWindows())
                 return (DetectCpuWindows(), DetectGpuWindows());
-            }
-            else
-            {
-                return (Vendor.Unknown, Vendor.Unknown);
-            }
+
+            return (Vendor.Unknown, Vendor.Unknown);
         }
         catch
         {

@@ -53,6 +53,7 @@ public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem file
     private ImmutableArray<NetworkAdapter> ReadNetworkInterfaces()
     {
         var networks = new List<NetworkAdapter>();
+        var now = utils.UtcNow;
         string[] lines = [.. fileSystem.File.ReadLines("/proc/net/dev")];
 
         // Skip the two header lines
@@ -88,7 +89,7 @@ public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem file
 
             if (_previousNetStats.TryGetValue(interfaceName, out var prev))
             {
-                var deltaSec = (utils.UtcNow - prev.time).TotalSeconds;
+                var deltaSec = (now - prev.time).TotalSeconds;
                 if (deltaSec > 0)
                 {
                     var deltaRx = rxBytes - prev.rx;
@@ -102,7 +103,7 @@ public class NetworkTelemetry(ILogger<NetworkTelemetry> logger, IFileSystem file
                 }
             }
 
-            _previousNetStats[interfaceName] = (rxBytes, txBytes, utils.UtcNow);
+            _previousNetStats[interfaceName] = (rxBytes, txBytes, now);
 
             networks.Add(new NetworkAdapter(
                 interfaceName,

@@ -5,6 +5,7 @@ using System.IO.Abstractions;
 using System.Linq;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using ZenMonitor.Core.Abstractions;
 using ZenMonitor.Core.Hosting.Registration;
@@ -39,7 +40,7 @@ public static class ServiceCollectionExtensions
             }
             else
             {
-                throw new PlatformNotSupportedException();
+                throw new PlatformNotSupportedException("ZenMonitor only supports Linux and Windows.");
             }
 
             services.AddSingleton<ITelemetryHub, TelemetryHub>();
@@ -48,5 +49,5 @@ public static class ServiceCollectionExtensions
     }
 
     internal static bool HasLogging(IServiceCollection services)
-        => services.Any(d => d.ServiceType.Name == "ILoggerFactory");
+        => services.Any(d => d.ServiceType == typeof(ILoggerFactory));
 }

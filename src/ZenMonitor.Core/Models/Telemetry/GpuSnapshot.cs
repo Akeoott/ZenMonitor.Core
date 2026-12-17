@@ -26,5 +26,5 @@ public sealed record GpuSnapshot(
 )
 {
     /// <summary>Gets an empty GPU snapshot with default values.</summary>
-    public static GpuSnapshot Empty { get; } = new("", 0, 0, 0.0, 0.0, 0, "", 0.0);
+    public static GpuSnapshot Empty { get; } = new("", 0, 0, 0, 0, 0, "", 0);
 }

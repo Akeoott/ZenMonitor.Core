@@ -20,8 +20,7 @@ internal static class SharedRegistration
 {
     internal static void RegisterLoggingFallback(IServiceCollection services)
     {
-        // Null loggers in case no logging is configured.
-        // Will crash without this.
+        // Register null loggers when no logging is configured so ILogger<T> dependencies resolve.
         if (!ServiceCollectionExtensions.HasLogging(services))
             services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
     }

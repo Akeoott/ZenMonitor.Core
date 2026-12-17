@@ -9,10 +9,7 @@ namespace ZenMonitor.Core.Services;
 /// Base class for telemetry services that cache their latest snapshot.
 /// </summary>
 /// <typeparam name="TSnapshot">The snapshot type produced by the telemetry service.</typeparam>
-/// <remarks>
-/// Initializes the source with the snapshot returned before the first update.
-/// </remarks>
-/// <param name="initialSnapshot">The initial snapshot.</param>
+/// <param name="initialSnapshot">The snapshot returned before the first update.</param>
 public abstract class TelemetrySource<TSnapshot>(TSnapshot initialSnapshot) : ITelemetrySource<TSnapshot>
 {
     private TSnapshot _snapshot = initialSnapshot;
