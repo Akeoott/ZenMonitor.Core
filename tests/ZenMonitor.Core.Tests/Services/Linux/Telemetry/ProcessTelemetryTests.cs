@@ -7,7 +7,7 @@ using System.Linq;
 
 using Microsoft.Extensions.Logging;
 
-using Moq;
+using NSubstitute;
 
 using Xunit;
 
@@ -21,13 +21,13 @@ namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 [SupportedOSPlatform("linux")]
 public class ProcessTelemetryTests
 {
-    private readonly Mock<ILogger<ProcessTelemetry>> _mockLogger = new();
+    private readonly ILogger<ProcessTelemetry> _mockLogger = Substitute.For<ILogger<ProcessTelemetry>>();
     private readonly MockFileSystem _mockFileSystem = new();
-    private readonly Mock<ILinuxSystem> _mockUtils = new();
+    private readonly ILinuxSystem _mockUtils = Substitute.For<ILinuxSystem>();
 
     private const int MockProcessorCount = 4;
 
-    private ProcessTelemetry CreateProcess() => new(_mockLogger.Object, _mockFileSystem, _mockUtils.Object);
+    private ProcessTelemetry CreateProcess() => new(_mockLogger, _mockFileSystem, _mockUtils);
 
     [Fact]
     public void Expected_ParsesProcessMetadata()
@@ -39,8 +39,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "stat"), new MockFileData(TestData.ProcStatSample1()));
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("test-program\0--flag\0value"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -71,8 +71,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "stat"), new MockFileData(TestData.ProcStatSample1()));
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("test-program\0--flag\0value"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -83,7 +83,7 @@ public class ProcessTelemetryTests
         // deltaCpu = 1, deltaTime = 1, ProcessorCount = 4
         // result = (1/1) / 4 * 100 = 25
         _mockFileSystem.AddFile(Path.Combine(procDir, "stat"), new MockFileData(TestData.ProcStatSample2()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 2));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 2));
 
         process.Update();
 
@@ -118,8 +118,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(proc5678, "cmdline"), new MockFileData("/usr/bin/proc-two"));
 
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -158,8 +158,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "stat"), new MockFileData(TestData.ProcStatSample1()));
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("test-program\0"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -168,7 +168,7 @@ public class ProcessTelemetryTests
         // Second update — /proc/1234 is removed (no status file = skipped)
         // We simulate removal by removing the status file
         _mockFileSystem.RemoveFile(Path.Combine(procDir, "status"));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 2));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 2));
 
         process.Update();
 
@@ -194,8 +194,8 @@ public class ProcessTelemetryTests
             "9999 (my-process) R 1 1 1 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0"
         ));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -216,8 +216,8 @@ public class ProcessTelemetryTests
         // cmdline without null separators, just a plain string
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("firefox"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -243,8 +243,8 @@ public class ProcessTelemetryTests
             "1111 (weird) Q 1 1 1 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0"
         ));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -256,7 +256,7 @@ public class ProcessTelemetryTests
     public void Edge_NoProcDirectory_ReturnsEmpty()
     {
         // /proc does not exist in the mock filesystem
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -275,8 +275,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine("/proc/1234", "stat"), new MockFileData(TestData.ProcStatSample1()));
         _mockFileSystem.AddFile(Path.Combine("/proc/1234", "cmdline"), new MockFileData("test-program\0"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -293,8 +293,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "stat"), new MockFileData(TestData.ProcStatSample1()));
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("test-program\0"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -304,7 +304,7 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(
             "newuser:x:1000:1000:New User:/home/newuser:/bin/bash\n"
         ));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 11, 0));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 11, 0));
 
         process.Update();
         Assert.Equal("newuser", process.GetSnapshot().Processes.ToArray()[0].User);
@@ -315,7 +315,7 @@ public class ProcessTelemetryTests
     {
         _mockFileSystem.AddDirectory("/proc/1234");
         // No status file added
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -332,8 +332,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "stat"), new MockFileData(TestData.ProcStatSample1()));
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("test-program\0"));
         // No /etc/passwd file
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -353,8 +353,8 @@ public class ProcessTelemetryTests
         ));
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("test-program\0"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -373,8 +373,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData("test-program\0"));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
         // No stat file
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();
@@ -392,8 +392,8 @@ public class ProcessTelemetryTests
         _mockFileSystem.AddFile(Path.Combine(procDir, "stat"), new MockFileData(TestData.ProcStatSample1()));
         _mockFileSystem.AddFile(Path.Combine(procDir, "cmdline"), new MockFileData(""));
         _mockFileSystem.AddFile("/etc/passwd", new MockFileData(TestData.EtcPasswd()));
-        _mockUtils.Setup(h => h.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
-        _mockUtils.Setup(h => h.ProcessorCount).Returns(MockProcessorCount);
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.ProcessorCount.Returns(MockProcessorCount);
 
         var process = CreateProcess();
         process.Update();

@@ -61,9 +61,9 @@ jobs:
 
       - name: Run ${{ matrix.os }} tests with coverage
         run: >
-          dotnet test --no-build --collect:"XPlat Code Coverage"
-          --results-directory ./coverage --settings coverlet.runsettings
-          --filter "${{ matrix.filter }}"
+          dotnet test --no-build --results-directory ./coverage
+          --filter-trait "${{ matrix.filter }}"
+          --coverlet --coverlet-output-format cobertura
 
       - name: Upload to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5

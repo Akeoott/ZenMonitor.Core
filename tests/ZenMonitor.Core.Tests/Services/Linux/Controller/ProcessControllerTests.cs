@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Ame <ame@akeoot.org>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using Moq;
+using System.Linq;
+
+using NSubstitute;
 
 using Xunit;
 
@@ -15,9 +17,9 @@ namespace ZenMonitor.Core.Tests.Services.Linux.Controller;
 [SupportedOSPlatform("linux")]
 public class ProcessControllerTests
 {
-    private readonly Mock<ILinuxSystem> _mockUtils = new();
+    private readonly ILinuxSystem _mockUtils = Substitute.For<ILinuxSystem>();
 
-    private ProcessController CreateProcessController() => new(_mockUtils.Object);
+    private ProcessController CreateProcessController() => new(_mockUtils);
 
     [Fact]
     public void Expected_Run_DelegatesToUtils()
@@ -26,14 +28,14 @@ public class ProcessControllerTests
         var arguments = new[] { "hello", "world" };
         var expectedResult = new ProcessResult(0, "hello world", "");
         _mockUtils
-            .Setup(u => u.RunProcess(programName, arguments))
+            .RunProcess(programName, Arg.Is<string[]>(a => a.SequenceEqual(arguments)))
             .Returns(expectedResult);
 
         var controller = CreateProcessController();
         var result = controller.Run(programName, arguments);
 
         Assert.Same(expectedResult, result);
-        _mockUtils.Verify(u => u.RunProcess(programName, arguments), Times.Once);
+        _mockUtils.Received(1).RunProcess(programName, Arg.Is<string[]>(a => a.SequenceEqual(arguments)));
     }
 
     [Fact]
@@ -42,14 +44,14 @@ public class ProcessControllerTests
         const string processName = "firefox";
         var expectedResult = new ProcessResult(0, "", "");
         _mockUtils
-            .Setup(u => u.RunProcess("pkill", processName))
+            .RunProcess("pkill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { processName })))
             .Returns(expectedResult);
 
         var controller = CreateProcessController();
         var result = controller.Terminate(processName);
 
         Assert.Same(expectedResult, result);
-        _mockUtils.Verify(u => u.RunProcess("pkill", processName), Times.Once);
+        _mockUtils.Received(1).RunProcess("pkill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { processName })));
     }
 
     [Fact]
@@ -58,14 +60,14 @@ public class ProcessControllerTests
         const int processId = 1234;
         var expectedResult = new ProcessResult(0, "", "");
         _mockUtils
-            .Setup(u => u.RunProcess("kill", processId.ToString()))
+            .RunProcess("kill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { processId.ToString() })))
             .Returns(expectedResult);
 
         var controller = CreateProcessController();
         var result = controller.Terminate(processId);
 
         Assert.Same(expectedResult, result);
-        _mockUtils.Verify(u => u.RunProcess("kill", processId.ToString()), Times.Once);
+        _mockUtils.Received(1).RunProcess("kill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { processId.ToString() })));
     }
 
     [Fact]
@@ -74,14 +76,14 @@ public class ProcessControllerTests
         const string processName = "firefox";
         var expectedResult = new ProcessResult(0, "", "");
         _mockUtils
-            .Setup(u => u.RunProcess("pkill", "-9", processName))
+            .RunProcess("pkill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-9", processName })))
             .Returns(expectedResult);
 
         var controller = CreateProcessController();
         var result = controller.Kill(processName);
 
         Assert.Same(expectedResult, result);
-        _mockUtils.Verify(u => u.RunProcess("pkill", "-9", processName), Times.Once);
+        _mockUtils.Received(1).RunProcess("pkill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-9", processName })));
     }
 
     [Fact]
@@ -90,14 +92,14 @@ public class ProcessControllerTests
         const int processId = 1234;
         var expectedResult = new ProcessResult(0, "", "");
         _mockUtils
-            .Setup(u => u.RunProcess("kill", "-9", processId.ToString()))
+            .RunProcess("kill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-9", processId.ToString() })))
             .Returns(expectedResult);
 
         var controller = CreateProcessController();
         var result = controller.Kill(processId);
 
         Assert.Same(expectedResult, result);
-        _mockUtils.Verify(u => u.RunProcess("kill", "-9", processId.ToString()), Times.Once);
+        _mockUtils.Received(1).RunProcess("kill", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-9", processId.ToString() })));
     }
 
     [Fact]
@@ -106,14 +108,14 @@ public class ProcessControllerTests
         var arguments = new[] { "-la", "/tmp", "/var" };
         var expectedResult = new ProcessResult(0, "some output", "");
         _mockUtils
-            .Setup(u => u.RunProcess("ls", arguments))
+            .RunProcess("ls", Arg.Is<string[]>(a => a.SequenceEqual(arguments)))
             .Returns(expectedResult);
 
         var controller = CreateProcessController();
         var result = controller.Run("ls", arguments);
 
         Assert.Same(expectedResult, result);
-        _mockUtils.Verify(u => u.RunProcess("ls", arguments), Times.Once);
+        _mockUtils.Received(1).RunProcess("ls", Arg.Is<string[]>(a => a.SequenceEqual(arguments)));
     }
 
     [Fact]
@@ -122,7 +124,7 @@ public class ProcessControllerTests
         var arguments = new[] { "/nonexistent" };
         var expectedResult = new ProcessResult(127, "", "command not found");
         _mockUtils
-            .Setup(u => u.RunProcess("somecmd", arguments))
+            .RunProcess("somecmd", Arg.Is<string[]>(a => a.SequenceEqual(arguments)))
             .Returns(expectedResult);
 
         var controller = CreateProcessController();
@@ -130,6 +132,6 @@ public class ProcessControllerTests
 
         Assert.Equal(127, result.ExitCode);
         Assert.Equal("command not found", result.StandardError);
-        _mockUtils.Verify(u => u.RunProcess("somecmd", arguments), Times.Once);
+        _mockUtils.Received(1).RunProcess("somecmd", Arg.Is<string[]>(a => a.SequenceEqual(arguments)));
     }
 }

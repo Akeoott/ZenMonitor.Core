@@ -5,7 +5,7 @@ using System.IO.Abstractions.TestingHelpers;
 
 using Microsoft.Extensions.Logging;
 
-using Moq;
+using NSubstitute;
 
 using Xunit;
 
@@ -17,10 +17,10 @@ namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 [SupportedOSPlatform("linux")]
 public class SystemTelemetryTests
 {
-    private readonly Mock<ILogger<SystemTelemetry>> _mockLogger = new();
+    private readonly ILogger<SystemTelemetry> _mockLogger = Substitute.For<ILogger<SystemTelemetry>>();
     private readonly MockFileSystem _mockFileSystem = new();
 
-    private SystemTelemetry CreateSystem() => new(_mockLogger.Object, _mockFileSystem);
+    private SystemTelemetry CreateSystem() => new(_mockLogger, _mockFileSystem);
 
     [Fact]
     public void Expected_AllSystemInfo()

@@ -5,7 +5,7 @@ using System.IO.Abstractions.TestingHelpers;
 
 using Microsoft.Extensions.Logging;
 
-using Moq;
+using NSubstitute;
 
 using Xunit;
 
@@ -22,16 +22,16 @@ namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 [Collection("VendorDetection")]
 public class CpuTelemetryTests
 {
-    private readonly Mock<ILogger<CpuTelemetry>> _mockLogger = new();
+    private readonly ILogger<CpuTelemetry> _mockLogger = Substitute.For<ILogger<CpuTelemetry>>();
     private readonly MockFileSystem _mockFileSystem = new();
-    private readonly Mock<ILinuxSystem> _mockUtils = new();
+    private readonly ILinuxSystem _mockUtils = Substitute.For<ILinuxSystem>();
 
     public CpuTelemetryTests()
     {
         VendorDetection.Vendors = (Vendor.Unknown, VendorDetection.Vendors.Gpu);
     }
 
-    private CpuTelemetry CreateCpu() => new(_mockLogger.Object, _mockFileSystem, _mockUtils.Object);
+    private CpuTelemetry CreateCpu() => new(_mockLogger, _mockFileSystem, _mockUtils);
 
     [Fact]
     public void Expected_CpuNameAndSpeed()
@@ -146,13 +146,13 @@ public class CpuTelemetryTests
         _mockFileSystem.AddFile("/proc/cpuinfo", new MockFileData(TestData.CpuInfo()));
         _mockFileSystem.AddFile("/proc/stat", new MockFileData(TestData.Stat1()));
 
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
         _mockFileSystem.AddFile(energyUjPath, new MockFileData(TestData.EnergyUj1()));
         var cpu = CreateCpu();
 
         cpu.Update();
 
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 6));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 6));
         _mockFileSystem.AddFile(energyUjPath, new MockFileData(TestData.EnergyUj2()));
 
         cpu.Update();
@@ -275,7 +275,7 @@ public class CpuTelemetryTests
         _mockFileSystem.AddFile("/proc/stat", new MockFileData(TestData.Stat1()));
         _mockFileSystem.AddFile(energyUjPath, new MockFileData("not_a_number"));
 
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
         var cpu = CreateCpu();
 
         cpu.Update();
