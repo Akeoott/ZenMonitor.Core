@@ -1,1 +1,2 @@
 * text=auto eol=lf
+tests/ZenMonitor.Core.Tests/Services/Linux/TestData/** -diff linguist-generated=true

@@ -5,7 +5,7 @@ using System.IO.Abstractions.TestingHelpers;
 
 using Microsoft.Extensions.Logging;
 
-using Moq;
+using NSubstitute;
 
 using Xunit;
 
@@ -19,25 +19,25 @@ namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 [SupportedOSPlatform("linux")]
 public class DriveTelemetryTests
 {
-    private readonly Mock<ILogger<DriveTelemetry>> _mockLogger = new();
+    private readonly ILogger<DriveTelemetry> _mockLogger = Substitute.For<ILogger<DriveTelemetry>>();
     private readonly MockFileSystem _mockFileSystem = new();
-    private readonly Mock<ILinuxSystem> _mockUtils = new();
+    private readonly ILinuxSystem _mockUtils = Substitute.For<ILinuxSystem>();
 
-    private DriveTelemetry CreateDrive() => new(_mockLogger.Object, _mockFileSystem, _mockUtils.Object);
+    private DriveTelemetry CreateDrive() => new(_mockLogger, _mockFileSystem, _mockUtils);
 
     [Fact]
     public void Expected_MountInfoWithIOUsage()
     {
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
+        _mockUtils.RunProcess("df", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-T", "-B1" })))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), ""));
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
         var drive = CreateDrive();
         drive.Update();
         var mountInfos = drive.GetSnapshot().Mounts;
 
-        Assert.Single(mountInfos);
+        _ = Assert.Single(mountInfos);
         Assert.Equal("/", mountInfos[0].MountPoint);
         Assert.Equal("/dev/sda1", mountInfos[0].DeviceName);
         Assert.Equal("ext4", mountInfos[0].FileSystem);
@@ -49,7 +49,7 @@ public class DriveTelemetryTests
 
         // Second call with updated diskstats produces IO delta
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats2()));
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 5));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 5));
 
         drive.Update();
         mountInfos = drive.GetSnapshot().Mounts;
@@ -61,9 +61,9 @@ public class DriveTelemetryTests
     public void Edge_FiltersPseudoFilesystems()
     {
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
+        _mockUtils.RunProcess("df", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-T", "-B1" })))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), "")); // df has tmpfs and ext4
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
         var drive = CreateDrive();
         drive.Update();
@@ -76,7 +76,7 @@ public class DriveTelemetryTests
     public void Error_DfNonZeroExit_ReturnsEmptyMountInfos()
     {
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
+        _mockUtils.RunProcess("df", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-T", "-B1" })))
                    .Returns(new ProcessResult(1, string.Empty, "df: cannot read table"));
 
         var drive = CreateDrive();
@@ -88,15 +88,15 @@ public class DriveTelemetryTests
     [Fact]
     public void Error_MissingProcDiskstats_ReturnsMountInfosWithZeroIO()
     {
-        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
+        _mockUtils.RunProcess("df", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-T", "-B1" })))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), ""));
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
         var drive = CreateDrive();
         drive.Update();
 
         var mountInfos = drive.GetSnapshot().Mounts;
-        Assert.Single(mountInfos);
+        _ = Assert.Single(mountInfos);
         Assert.Equal("/dev/sda1", mountInfos[0].DeviceName);
         Assert.Equal(0, mountInfos[0].IoUsage);
     }
@@ -104,9 +104,9 @@ public class DriveTelemetryTests
     [Fact]
     public void Error_DfMalformedOutput()
     {
-        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
+        _mockUtils.RunProcess("df", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-T", "-B1" })))
                    .Returns(new ProcessResult(0, "Not enough columns", ""));
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(TestData.DiskStats1()));
 
         var drive = CreateDrive();
@@ -121,16 +121,16 @@ public class DriveTelemetryTests
         _mockFileSystem.AddFile("/proc/diskstats", new MockFileData(
             "8       0 sda 79252 10076 6669686 71586 1056792 25175 31019894\n" // fewer than 14 fields
         ));
-        _mockUtils.Setup(h => h.RunProcess("df", "-T", "-B1"))
+        _mockUtils.RunProcess("df", Arg.Is<string[]>(a => a.SequenceEqual(new[] { "-T", "-B1" })))
                    .Returns(new ProcessResult(0, TestData.DfOutput(), ""));
-        _mockUtils.Setup(c => c.UtcNow).Returns(new DateTime(2026, 1, 1, 0, 0, 1));
+        _mockUtils.UtcNow.Returns(new DateTime(2026, 1, 1, 0, 0, 1));
 
         var drive = CreateDrive();
         drive.Update();
         var mountInfos = drive.GetSnapshot().Mounts;
 
         // Drive still reports the mount info, but IO usage defaults to 0
-        Assert.Single(mountInfos);
+        _ = Assert.Single(mountInfos);
         Assert.Equal(0, mountInfos[0].IoUsage);
     }
 }

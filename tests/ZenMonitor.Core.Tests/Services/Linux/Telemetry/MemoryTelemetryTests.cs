@@ -5,7 +5,7 @@ using System.IO.Abstractions.TestingHelpers;
 
 using Microsoft.Extensions.Logging;
 
-using Moq;
+using NSubstitute;
 
 using Xunit;
 
@@ -17,10 +17,10 @@ namespace ZenMonitor.Core.Tests.Services.Linux.Telemetry;
 [SupportedOSPlatform("linux")]
 public class MemoryTelemetryTests
 {
-    private readonly Mock<ILogger<MemoryTelemetry>> _mockLogger = new();
+    private readonly ILogger<MemoryTelemetry> _mockLogger = Substitute.For<ILogger<MemoryTelemetry>>();
     private readonly MockFileSystem _mockFileSystem = new();
 
-    private MemoryTelemetry CreateMemory() => new(_mockLogger.Object, _mockFileSystem);
+    private MemoryTelemetry CreateMemory() => new(_mockLogger, _mockFileSystem);
 
     private void AddStdMemInfo() =>
         _mockFileSystem.AddFile("/proc/meminfo", new MockFileData(TestData.MemInfo()));
