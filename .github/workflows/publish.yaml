@@ -9,11 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  validate-and-publish:
+  publish:
     environment: production
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Setup .NET
@@ -27,21 +28,13 @@ jobs:
             **/Directory.Packages.props
             **/global.json
 
-      - name: Cache NuGet packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.sln', '**/*.slnx') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-
       - name: Restore
         run: dotnet restore
 
-      - name: Pack NuGet package
+      - name: Pack (Release)
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
-        run: dotnet pack --configuration Release --output ./artifacts /p:PackageVersion="$TAG_NAME" --no-restore
+        run: dotnet pack -c Release --output --no-restore ./artifacts /p:PackageVersion="$TAG_NAME"
 
       - name: NuGet Login (OIDC)
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
@@ -49,7 +42,7 @@ jobs:
         with:
           user: "Akeoot"
 
-      - name: Push Package to NuGet.org
+      - name: Publish
         run: |
           dotnet nuget push "./artifacts/*.nupkg" \
             --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \

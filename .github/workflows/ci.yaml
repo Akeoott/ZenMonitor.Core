@@ -25,8 +25,9 @@ jobs:
             runner: windows-latest
             filter: Platform=Windows
 
-    name: Lint & Test (${{ matrix.os }})
+    name: Format & Test (${{ matrix.os }})
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -45,21 +46,16 @@ jobs:
             **/Directory.Packages.props
             **/global.json
 
-      - name: Cache NuGet packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.sln', '**/*.slnx') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-
       - name: Restore
         run: dotnet restore
+
+      - name: Verify formatting
+        run: dotnet format --no-restore --verify-no-changes
 
       - name: Build
         run: dotnet build --no-restore
 
-      - name: Run ${{ matrix.os }} tests with coverage
+      - name: Run ${{ matrix.os }} tests
         run: >
           dotnet test --no-build --results-directory ./coverage
           --filter-trait "${{ matrix.filter }}"
@@ -70,3 +66,31 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           directory: ./coverage
+
+  pack:
+    name: Validate NuGet Packing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            **/*.slnx
+            **/Directory.Packages.props
+            **/global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Pack (Release)
+        run: dotnet pack -c Release --no-restore
